@@ -24,6 +24,13 @@ alternate ONE action each (play, Hire, Redeploy, open Position, Liquidate, or Pa
 pass in a row -> one shared Closing Bell (Clash, Raids for both sides, Control, Conquest, hype/crash, Margin Calls).
 Initiative alternates each round. "Per turn" limits (1 Hire, 1 Liquidate, Loaded Dice, Firmware) are per round.
 
+## Match setup
+After the LIQUIDATION title screen, a coin flip decides who goes first. The host (or you, against The Algorithm) is
+always heads; the other player is tails. The flip uses the browser's cryptographic random source and is decided before
+the animation plays. The winner takes initiative in round 1 and picks a Title first from the 4 Titles; the other player
+picks from the 3 left, so both players always hold different Titles. Then the first Opening Bell rings. The player
+without initiative gets the +1 Ƒ signing bonus and makes the first Hire (unless the other player holds The Seat).
+
 ## Online play
 Host picks Online -> Host a match and shares the 5-letter code; the other player opens the same page, picks Online -> Join.
 - **On your own website** (GitHub Pages, Netlify, itch.io, any https host): guests need no account. Browsers connect
@@ -42,7 +49,7 @@ Host picks Online -> Host a match and shares the 5-letter code; the other player
 - Clash damage is auto-split by the engine (focus-fires to kill the most valuable units) instead of the owner choosing the split.
 - A hired Floor card is replaced right away so the Floor stays at 5.
 - Mobile "free moves at Closing Bell" are done during the Trading Floor (click a Mobile unit: Redeploy costs 0).
-- Conquest: 75%+ at two Closing Bells in a row (one Closing Bell per round now).
+- Conquest: 90%+ at two Closing Bells in a row (one Closing Bell per round now).
 - Raids happen for both players at every Closing Bell.
 - Ƒ gained outside your own Trading Floor (Severance, Embezzle, Director, Tax Booth) is stored as Savings and added at your next refill.
 - Extortion's 2 Ƒ comes out of the opponent's current Ƒ and goes to you.

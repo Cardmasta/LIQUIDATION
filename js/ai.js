@@ -102,6 +102,7 @@
       if (why === 'dir') return sectorWeight(g, p, ctx.sector) >= 0 ? 1 : -1;
       if (why === 'upkeep' || why === 'extortion') return true;
       if (why === 'lev') return 1;
+      if (why === 'title') { const pref = ['NE-17', 'NE-18', 'NE-19', 'NE-20']; return pref.find(t => options.some(o => o.value === t)) || options[0].value; }
       if (why === 'lobbyist') return ctx.news.shifts.reduce((s, [sec, d]) => s + d * sectorWeight(g, p, sec), 0) < -1;
       return options[0].value;
     },

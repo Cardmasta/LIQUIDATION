@@ -107,7 +107,7 @@
     node.connect(g); g.connect(out); osc.start(t); osc.stop(t + o.attack + o.decay + 0.05);
   }
   // every sound, written against any AudioContext (live, or offline for previews). Returns its length in seconds.
-  const VOL = { draw: 2.4, whoosh: 2.4, slap: 1.8, impact: 1.6, destroy: 1.6, conquer: 0.9 };
+  const VOL = { coin: 1.6, coinland: 1.4, draw: 2.4, whoosh: 2.4, slap: 1.8, impact: 1.6, destroy: 1.6, conquer: 0.9 };
   function score(ctx, out0, t, kind) {
     let out = out0;
     if (VOL[kind]) { out = ctx.createGain(); out.gain.value = VOL[kind]; out.connect(out0); }
@@ -135,6 +135,16 @@
         [0, 0.07, 0.14].forEach((d, i) => tone(ctx, out, t + 0.05 + d, { type: 'square', f0: 900 - i * 250, peak: 0.06, attack: 0.002, decay: 0.04, lp: 3000 }));
         tone(ctx, out, t, { f0: 90, f1: 35, peak: 0.55, attack: 0.004, decay: 0.3 });
         return 0.8;
+      case 'coin': // a coin flicked off a thumb: bright ping, then a fast flutter
+        tone(ctx, out, t, { type: 'triangle', f0: 2600, peak: 0.12, attack: 0.002, decay: 0.35 });
+        tone(ctx, out, t, { f0: 5200, peak: 0.05, attack: 0.002, decay: 0.2 });
+        for (let i = 0; i < 9; i++) noiseHit(ctx, out, t + 0.08 + i * 0.07, { f0: 3800, q: 3, peak: 0.05 * (1 - i / 10), attack: 0.003, decay: 0.03, hp: 2500 });
+        return 0.8;
+      case 'coinland': // it lands on the table and rings
+        tone(ctx, out, t, { f0: 140, f1: 70, peak: 0.35, attack: 0.002, decay: 0.08 });
+        [[1, .14], [2.76, .08], [5.4, .04]].forEach(([r, a]) => tone(ctx, out, t, { f0: 1900 * r, peak: a, attack: 0.002, decay: 0.6 }));
+        [0.09, 0.15].forEach((d, i) => tone(ctx, out, t + d, { f0: 1900, peak: 0.06 / (i + 1), attack: 0.002, decay: 0.25 }));
+        return 0.9;
       case 'conquer': { // victory fanfare: brassy arpeggio up to a held chord, over a big bell
         const notes = [523.25, 659.25, 783.99, 1046.5];
         notes.forEach((f, i) => tone(ctx, out, t + i * 0.13, { type: 'sawtooth', f0: f, peak: 0.12, attack: 0.02, decay: 0.3, lp: 2400 }));
@@ -298,6 +308,21 @@
     el.remove();
   }
 
+  /* coin flip: heads = seat 0 (the host, or you vs The Algorithm), tails = seat 1. The result is already decided
+   * (cryptographically random, before the match starts); the animation lands on it. */
+  function coinFlip(e, g) {
+    const who = i => (i === L.ui.me ? 'You' : g.nameOf(i));
+    const win = e.first, spins = 6;
+    const end = spins * 360 + (win === 1 ? 180 : 0);
+    const dur = reduce ? 200 : Math.max(900, 2200 * speed);
+    sfx('coin');
+    setTimeout(() => sfx('coinland'), dur);
+    return overlay('fx-coin', `<p>COIN FLIP · WHO GOES FIRST</p>
+<div class="coin-stage"><div class="coin" style="--end:${end}deg;animation-duration:${dur}ms"><div class="face h"><b>H</b><small>HEADS</small></div><div class="face t"><b>T</b><small>TAILS</small></div></div></div>
+<div class="coin-sides"><span class="${win === 0 ? 'won' : ''}">HEADS · ${L.esc(who(0))}</span><span class="${win === 1 ? 'won' : ''}">TAILS · ${L.esc(who(1))}</span></div>
+<h1 class="coin-res" style="animation-delay:${dur}ms">${win === 0 ? 'HEADS' : 'TAILS'}<br><small>${L.esc(who(win))} ${win === L.ui.me ? 'go' : 'goes'} first</small></h1>`, 2200 + 2000);
+  }
+
   function sourceEl(src, p) {
     if (src.kind === 'unit') return $(`[data-uid="${src.uid}"]`);
     if (src.kind === 'hold') return $(`[data-hold="${p}-${src.i}"]`);
@@ -312,6 +337,14 @@
     switch (e.type) {
       case 'title':
         return overlay('fx-title', '<h1>LIQUIDATION</h1><p>FLESH MARKET · DECK 4 · THE FLOOR</p>', 2200);
+      case 'coin': return coinFlip(e, g);
+      case 'title-picked': {
+        if (L.ui.renderTitleScreen) L.ui.renderTitleScreen();
+        sfx('slap');
+        const slot = [...document.querySelectorAll('#title-screen .ts-slot')][L.TITLES.indexOf(e.id)];
+        if (slot) { slot.classList.add('just'); }
+        return wait(1300);
+      }
       case 'bell': {
         const open = e.bell === 'opening';
         playBell(open ? 'opening' : 'closing');

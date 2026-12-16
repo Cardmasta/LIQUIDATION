@@ -21,6 +21,14 @@
   const SIGN = n => (n > 0 ? '+' + n : '' + n);
   L.sign = SIGN;
   L.CONQUER_PCT = 90; // control needed at two Closing Bells in a row to conquer
+  L.TITLES = ['NE-17', 'NE-18', 'NE-19', 'NE-20'];
+  // a fair coin from the browser's cryptographic random source (Math.random as a fallback)
+  L.coinFlip = function () {
+    try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] & 1; } catch (e) { return Math.random() < 0.5 ? 0 : 1; }
+  };
+  L.randSeed = function () {
+    try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] >>> 1; } catch (e) { return Math.floor(Math.random() * 2 ** 31); }
+  };
 
   /* seeded RNG (mulberry32) */
   L.rng = function (seed) {
@@ -47,7 +55,9 @@
   };
 
   class Game {
-    /* o: { seed, names:[a,b], facs:[[..],[..]] or decks:[[ids],[ids]], titles:[id|null,id|null], ctrl:[c0,c1], first } */
+    /* o: { seed, names:[a,b], facs:[[..],[..]] or decks:[[ids],[ids]], titles?:[id|null,id|null], ctrl:[c0,c1], first }
+     * first: who won the coin flip (0 = heads = host / human vs AI, 1 = tails). Without titles, each player picks a
+     * different Title at the start of the match, coin-flip winner first. */
     constructor(o) {
       this.seed = (o.seed != null ? o.seed : Math.floor(Math.random() * 2 ** 31)) >>> 0;
       this.rand = L.rng(this.seed);
@@ -57,7 +67,7 @@
       const decks = o.decks || o.facs.map(f => L.buildDeck(f, this.rand));
       this.players = [0, 1].map(i => ({
         i, name: o.names[i], solvency: 30, maxF: 0, f: 0, bank: 0, savings: 0,
-        deck: this.shuf(decks[i].map(id => this.inst(id))), hand: [], discard: [], holdings: [], title: o.titles[i] || null,
+        deck: this.shuf(decks[i].map(id => this.inst(id))), hand: [], discard: [], holdings: [], title: o.titles ? o.titles[i] || null : null,
         positions: [], hires: 0, hireLimit: 1, hireDiscount: 0, liquidated: false, intel: null, loaded: false,
         rerollUsed: false, smoke: false, lastResortUsed: false, lobbyistUsed: false, repairDrawUsed: false,
         factions: o.facs ? o.facs[i].slice() : (o.factions ? o.factions[i] : []), passed: false
@@ -71,13 +81,19 @@
       this.turn = 0;
       this.first = o.first != null ? o.first : this.rint(2);
       this.initiative = this.first; this.actor = null;
-      const seats = [0, 1].filter(i => this.players[i].title === 'NE-17');
-      this.firstHireBy = seats.length === 1 ? seats[0] : 1 - this.first;
+      this.pickTitles = !o.titles;
+      this.titlePicker = null;
+      this.setFirstHire();
       this.anyHire = false;
       this.logLines = []; this.winner = null; this.winReason = ''; this.phase = 'setup';
       this.listeners = []; this.pendingDrops = []; this.lost = {}; this.noMobile = false; this.freeWagers = false;
       this.lastAudit = null; this.actions = 0;
       for (let i = 0; i < 5; i++) this.dealFloor();
+    }
+
+    setFirstHire() {
+      const seats = [0, 1].filter(i => this.players[i].title === 'NE-17');
+      this.firstHireBy = seats.length === 1 ? seats[0] : 1 - this.first;
     }
 
     /* ---- determinism helpers ---- */
@@ -458,6 +474,7 @@
     /* =============== MATCH FLOW =============== */
     async start() {
       await this.anim({ type: 'title' });
+      if (this.pickTitles) await this.chooseTitles();
       await this.anim({ type: 'bell', bell: 'opening' });
       for (const p of [0, 1]) await this.draw(p, 5);
       for (const p of [0, 1]) {
@@ -472,7 +489,7 @@
           this.log(`${me.name} Reorgs ${ret.length} card(s).`);
         }
       }
-      this.log(`${this.nameOf(this.first)} has initiative in round 1. ${this.nameOf(1 - this.first)} gets the +1 Ƒ signing bonus and makes the first Hire.`, 'event');
+      this.log(`${this.nameOf(this.first)} has initiative in round 1. ${this.nameOf(1 - this.first)} gets the +1 Ƒ signing bonus. ${this.nameOf(this.firstHireBy)} makes the first Hire.`, 'event');
       while (this.winner == null) {
         await this.playRound();
         if (this.turn >= 200 && this.winner == null) {
@@ -481,6 +498,25 @@
       }
       this.emit();
       return this.winner;
+    }
+
+    // Coin flip (heads = seat 0, tails = seat 1), then each player picks a different Title, winner first.
+    async chooseTitles() {
+      await this.anim({ type: 'coin', first: this.first });
+      this.log(`Coin flip: ${this.first === 0 ? 'HEADS' : 'TAILS'}. ${this.nameOf(this.first)} goes first.`, 'event');
+      this.phase = 'titles';
+      const left = L.TITLES.slice();
+      for (const p of [this.first, 1 - this.first]) {
+        this.titlePicker = p; this.emit();
+        let id = await this.ctrl[p].chooseOption(this, p, 'Choose your Title', left.map(t => ({ label: C(t).name, value: t })), false, { why: 'title', left: left.slice() });
+        if (!left.includes(id)) id = left[0];
+        left.splice(left.indexOf(id), 1);
+        this.P(p).title = id;
+        this.log(`${this.nameOf(p)} takes the Title ${C(id).name}.`, 'event');
+        await this.anim({ type: 'title-picked', p, id });
+      }
+      this.titlePicker = null; this.phase = 'setup';
+      this.setFirstHire(); this.emit();
     }
 
     async playRound() {

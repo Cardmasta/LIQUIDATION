@@ -126,7 +126,7 @@
   async function enter(code, seat, me) {
     Net.code = code; Net.seat = seat; Net.me = me;
     Net.r = await Net.room.join('lq-' + code.toLowerCase(), { host: seat === 0 });
-    await Net.r.presence({ role: seat === 0 ? 'host' : 'guest', name: me.name, facs: me.facs, title: me.title, v: 1 });
+    await Net.r.presence({ role: seat === 0 ? 'host' : 'guest', name: me.name, facs: me.facs, v: 2 });
     Net.r.onPeers(ch => {
       const other = ch.peers.find(p => !p.isMe && p.presence && (p.presence.role === (seat === 0 ? 'guest' : 'host')));
       Net.peerHere = !!other;
@@ -136,7 +136,10 @@
     Net.r.on('start', msg => {
       if (msg.isMe || Net.seat !== 1) return;
       const d = msg.data;
-      if (!Net.setup && d && d.code === Net.code && Array.isArray(d.facs)) { Net.setup = d; begin(); }
+      if (!Net.setup && d && d.code === Net.code && Array.isArray(d.facs)) {
+        if (d.v !== 2) { if (!Net.oldPeer) { Net.oldPeer = true; changed(); } return; }
+        Net.setup = d; begin();
+      }
     });
     Net.r.on('act', msg => {
       if (msg.isMe) return;
@@ -165,13 +168,13 @@
     if (!guest || !Array.isArray(guest.facs) || guest.facs.length !== 2) return;
     const ok = f => ['CO', 'SY', 'VO', 'GU'].includes(f);
     if (!guest.facs.every(ok)) return;
-    const titles = ['NE-17', 'NE-18', 'NE-19', 'NE-20'];
-    const gt = titles.includes(guest.title) ? guest.title : null;
-    let ht = Net.me.title;
-    const gtFinal = (gt === 'NE-17' && ht === 'NE-17') ? 'NE-18' : gt; // The Seat: only one copy active
+    if (guest.v !== 2) { if (!Net.oldPeer) { Net.oldPeer = true; changed(); } return; } // opponent's page is an older version
+    Net.oldPeer = false;
+    // Titles are no longer sent here: both players pick them in the match, after the coin flip.
+    // first: the coin flip. The host is always heads (seat 0), the guest tails (seat 1).
     Net.setup = {
-      v: 1, code: Net.code, seed: Math.floor(Math.random() * 2 ** 31), first: Math.random() < 0.5 ? 0 : 1,
-      facs: [Net.me.facs, guest.facs.slice(0, 2)], titles: [ht, gtFinal],
+      v: 2, code: Net.code, seed: L.randSeed(), first: L.coinFlip(),
+      facs: [Net.me.facs, guest.facs.slice(0, 2)],
       names: [String(Net.me.name || 'Host').slice(0, 20), String(guest.name || 'Guest').slice(0, 20)]
     };
     const send = () => { if (!Net.heardGuest) Net.r.emit('start', Net.setup).catch(() => { }); else clearInterval(Net.startTimer); };
@@ -191,7 +194,7 @@
     Net.setup = saved.setup;
     Net.logs[saved.seat] = (saved.mine || []).map(v => ({ v }));
     Net.replay = (saved.mine || []).slice();
-    await enter(saved.code, saved.seat, saved.me || { name: 'Player', facs: saved.setup.facs[saved.seat], title: saved.setup.titles[saved.seat] });
+    await enter(saved.code, saved.seat, saved.me || { name: 'Player', facs: saved.setup.facs[saved.seat] });
     if (saved.seat === 0) Net.heardGuest = true;
     begin();
     return saved.mine || [];
@@ -199,7 +202,7 @@
   Net.leave = function () {
     clearInterval(Net.hb); clearInterval(Net.startTimer);
     if (Net.r) Net.r.leave().catch(() => { });
-    Object.assign(Net, { r: null, seat: null, code: null, setup: null, started: false, logs: [[], []], waiters: [[], []], peerHere: false, heardGuest: false });
+    Object.assign(Net, { r: null, seat: null, code: null, setup: null, started: false, logs: [[], []], waiters: [[], []], peerHere: false, heardGuest: false, oldPeer: false });
   };
 
   /* record one of MY decisions and broadcast it */

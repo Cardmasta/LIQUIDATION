@@ -5,14 +5,13 @@
   const $ = s => document.querySelector(s);
   const esc = L.esc, sign = L.sign;
   const MAIN_FACS = ['CO', 'SY', 'VO', 'GU'];
-  const TITLES = ['NE-17', 'NE-18', 'NE-19', 'NE-20'];
   const LEVELS = { easy: 'Easy · plays loose, passes a lot', medium: 'Medium · solid greedy play', hard: 'Hard · simulates every move before it commits' };
   const ui = L.ui = {
     g: null, me: 0, pending: null, mode: null, inspectId: 'NE-08', actionResolve: null, play: 'ai',
-    setup: { facs: ['SY', 'VO'], title: 'NE-17', level: 'medium', name: '', code: '' },
+    setup: { facs: ['SY', 'VO'], level: 'medium', name: '', code: '' },
     gal: { fac: 'ALL', type: 'ALL', rar: 'ALL', q: '', starter: false, foil: false }, lobby: null
   };
-  try { const s = JSON.parse(localStorage.getItem('liquidation-setup') || 'null'); if (s) Object.assign(ui.setup, s, { code: '' }); } catch (e) { }
+  try { const s = JSON.parse(localStorage.getItem('liquidation-setup') || 'null'); if (s) { Object.assign(ui.setup, s, { code: '' }); delete ui.setup.title; } } catch (e) { }
   const saveSetup = () => { try { localStorage.setItem('liquidation-setup', JSON.stringify(ui.setup)); } catch (e) { } };
 
   function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2400); }
@@ -25,6 +24,7 @@
     $('#setup').hidden = view !== 'play' || !!ui.g;
     $('#game').hidden = view !== 'play' || !ui.g;
     if (view === 'gallery') renderGallery(); else if (!ui.g) renderSetup(); else render();
+    renderTitleScreen();
     renderStatus();
   }
 
@@ -36,8 +36,8 @@
     let onlineBox = '';
     if (online) {
       if (!roomOk) onlineBox = `<p class="warnbox">Online play needs the game to be opened from a website: either your own site (GitHub Pages, Netlify, itch.io), where anyone can join with a code, or the claude.ai page, where your opponent needs claude.ai access. Opened as a local file, use “Vs The Algorithm”.</p>`;
-      else if (lob && lob.state === 'hosting') onlineBox = `<div class="lobby"><span class="note">Match code</span><div class="code">${esc(lob.code)}</div><p class="note">Send this code to your opponent. They open this same game page, choose Online, and join with it.${N.mode === 'p2p' ? ' No account needed.' : ''} ${N.peerHere ? '<b style="color:var(--term)">Opponent connected — dealing…</b>' : 'Waiting for opponent…'}</p><button class="btn red" id="b-leave">Cancel</button></div>`;
-      else if (lob && lob.state === 'joining') onlineBox = `<div class="lobby"><span class="note">Joining</span><div class="code">${esc(lob.code)}</div><p class="note">${N.peerHere ? 'Host found — waiting for the deal…' : 'Looking for the host… make sure they are on the Host screen.'}</p><button class="btn red" id="b-leave">Cancel</button></div>`;
+      else if (lob && lob.state === 'hosting') onlineBox = `<div class="lobby"><span class="note">Match code</span><div class="code">${esc(lob.code)}</div><p class="note">Send this code to your opponent. They open this same game page, choose Online, and join with it.${N.mode === 'p2p' ? ' No account needed.' : ''} ${N.oldPeer ? '<b style="color:var(--red-hi)">Your opponent has an older version of the game open. Ask them to refresh the page.</b>' : N.peerHere ? '<b style="color:var(--term)">Opponent connected — dealing…</b>' : 'Waiting for opponent…'}</p><button class="btn red" id="b-leave">Cancel</button></div>`;
+      else if (lob && lob.state === 'joining') onlineBox = `<div class="lobby"><span class="note">Joining</span><div class="code">${esc(lob.code)}</div><p class="note">${N.oldPeer ? '<b style="color:var(--red-hi)">The host has an older version of the game open. Ask them to refresh the page.</b>' : N.peerHere ? 'Host found — waiting for the deal…' : 'Looking for the host… make sure they are on the Host screen.'}</p><button class="btn red" id="b-leave">Cancel</button></div>`;
       else onlineBox = `<div class="row2"><label>Your name <input id="nm" maxlength="20" value="${esc(s.name)}" placeholder="Trader"></label></div>
 <div class="go"><button class="btn gold" id="b-host">Host a match</button><span class="note">or</span><input id="code" maxlength="8" placeholder="CODE" value="${esc(s.code)}" aria-label="Match code" style="width:120px;text-transform:uppercase"><button class="btn" id="b-join">Join with code</button></div>
 ${saved ? `<div class="go"><button class="btn bet" id="b-resume">Resume match ${esc(saved.code)}</button><button class="btn red" id="b-forget">Forget it</button></div>` : ''}`;
@@ -48,10 +48,10 @@ ${saved ? `<div class="go"><button class="btn bet" id="b-resume">Resume match ${
 <div class="modes"><button class="mode${!online ? ' on' : ''}" data-mode="ai"><b>Vs The Algorithm</b>Single player against the AI</button><button class="mode${online ? ' on' : ''}" data-mode="online"><b>Online</b>Two players, two devices</button></div>
 <h3>1 · Pick 2 factions for your Portfolio (+ Neutral)</h3>
 <div class="fac-pick">${MAIN_FACS.map(f => { const F = L.FACTIONS[f]; return `<button class="fac${s.facs.includes(f) ? ' on' : ''}" style="--c:${F.color}" data-fac="${f}"><b>${F.name}</b>${F.style}</button>`; }).join('')}</div>
-<h3>2 · Pick your Title (sits outside the deck)</h3>
-<div class="title-pick">${TITLES.map(id => L.cardHTML(C(id), { cls: s.title === id ? 'sel' : '', tab: true })).join('')}</div>
-${online ? '<h3>3 · Play online</h3>' + onlineBox : `<h3>3 · Difficulty</h3><div class="chips">${Object.keys(LEVELS).map(l => `<button class="chip${s.level === l ? ' on' : ''}" data-level="${l}">${LEVELS[l]}</button>`).join('')}</div>
+${online ? '<h3>2 · Play online</h3>' + onlineBox : `<h3>2 · Difficulty</h3><div class="chips">${Object.keys(LEVELS).map(l => `<button class="chip${s.level === l ? ' on' : ''}" data-level="${l}">${LEVELS[l]}</button>`).join('')}</div>
 <div class="go"><button class="btn gold" id="b-start">Open the market</button><span class="note">The Algorithm picks 2 random factions. A 40-card Portfolio is built for each side.</span></div>`}
+<h3>How a match starts</h3>
+<p>A coin flip decides who goes first: the host (or you, against The Algorithm) is <b class="hl">heads</b>, the other player is <b class="hl">tails</b>. The winner takes initiative in round 1 and picks a Title first; the other player picks from the 3 left, so no two players share a Title. Then the first Opening Bell rings.</p>
 <h3>How a round works</h3>
 <p><b class="hl">Opening Bell</b>: both players refill Ƒ, collect Dividends and draw; the Floor refreshes and one News card hits the Sector Index.
 <b class="hl">Trading Floor</b>: players take turns making <em>one</em> action each — play a card, Hire from the Floor, Redeploy a unit, open a Position or Liquidate a card. Closing a Position is free. Passing hands the move over; the phase ends when both players pass in a row.
@@ -64,7 +64,6 @@ ${online ? '<h3>3 · Play online</h3>' + onlineBox : `<h3>3 · Difficulty</h3><d
     const t = e.target;
     const fac = t.closest('[data-fac]');
     if (fac) { const f = fac.dataset.fac, arr = ui.setup.facs; if (arr.includes(f)) { if (arr.length > 1) arr.splice(arr.indexOf(f), 1); } else { arr.push(f); if (arr.length > 2) arr.shift(); } saveSetup(); renderSetup(); return; }
-    const tc = t.closest('.title-pick .card'); if (tc) { ui.setup.title = tc.dataset.id; saveSetup(); renderSetup(); return; }
     const md = t.closest('[data-mode]'); if (md) { ui.play = md.dataset.mode; renderSetup(); return; }
     const lv = t.closest('[data-level]'); if (lv) { ui.setup.level = lv.dataset.level; saveSetup(); renderSetup(); return; }
     if (t.closest('#b-start')) startAI();
@@ -88,17 +87,17 @@ ${online ? '<h3>3 · Play online</h3>' + onlineBox : `<h3>3 · Difficulty</h3><d
   function startAI() {
     if (ui.setup.facs.length !== 2) return toast('Pick 2 factions.');
     const aiF = L.shuffle(MAIN_FACS.slice()).slice(0, 2);
-    const aiT = L.shuffle(TITLES.filter(t => t !== 'NE-17' || ui.setup.title !== 'NE-17'))[0];
     const lvl = ui.setup.level;
     const g = new L.Game({
-      names: ['Player', `The Algorithm (${lvl[0].toUpperCase() + lvl.slice(1)})`], facs: [ui.setup.facs.slice(), aiF], titles: [ui.setup.title, aiT],
+      seed: L.randSeed(), first: L.coinFlip(), // you are heads (seat 0), The Algorithm is tails
+      names: ['Player', `The Algorithm (${lvl[0].toUpperCase() + lvl.slice(1)})`], facs: [ui.setup.facs.slice(), aiF],
       ctrl: [Human, L.AIController({ level: lvl, delay: 550 })]
     });
     ui.g = g; ui.me = 0; ui.pending = null; ui.mode = null; ui.actionResolve = null; ui.online = false;
     wire(g); route();
     g.start().then(showWin);
   }
-  function meInfo() { return { name: (ui.setup.name || 'Trader').slice(0, 20), facs: ui.setup.facs.slice(), title: ui.setup.title }; }
+  function meInfo() { return { name: (ui.setup.name || 'Trader').slice(0, 20), facs: ui.setup.facs.slice() }; }
   async function hostOnline() {
     if (ui.setup.facs.length !== 2) return toast('Pick 2 factions.');
     try { const code = await L.Net.host(meInfo()); ui.lobby = { state: 'hosting', code }; renderSetup(); }
@@ -147,7 +146,8 @@ ${online ? '<h3>3 · Play online</h3>' + onlineBox : `<h3>3 · Difficulty</h3><d
     chooseColony(g, p, opts, prompt, cancel) { return ask({ kind: 'colony', opts, prompt, cancel }); },
     chooseUnit(g, p, opts, prompt, cancel) { return ask({ kind: 'unit', opts, prompt, cancel }); },
     chooseSector(g, p, prompt, cancel) { return ask({ kind: 'sector', opts: L.SECTORS, prompt, cancel }); },
-    chooseOption(g, p, prompt, options, cancel) {
+    chooseOption(g, p, prompt, options, cancel, ctx) {
+      if (ctx && ctx.why === 'title') return new Promise(res => { ui.titleResolve = v => { ui.titleResolve = null; res(v); renderTitleScreen(); }; renderTitleScreen(); });
       return modal(`<h3>${esc(prompt)}</h3><div class="opts">${options.map((o, i) => `<button class="btn" data-v="${i}">${esc(o.label)}</button>`).join('')}${cancel ? '<button class="btn red" data-v="x">Cancel</button>' : ''}</div>`,
         t => ({ v: t.dataset.v === 'x' ? null : options[+t.dataset.v].value }));
     },
@@ -309,12 +309,42 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && ui.pending && ui.pending.cancel) ui.pending.resolve(null);
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.title-pick .card')) { ui.setup.title = e.target.dataset.id; renderSetup(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('#title-screen .card.pick') && ui.titleResolve) { e.preventDefault(); ui.titleResolve(e.target.dataset.id); }
   });
   function quitMatch() {
     modal(`<h3>${ui.online ? 'Leave this online match?' : 'Quit this match?'}</h3><p class="note">${ui.online ? 'You can resume it from the Online screen as long as this browser keeps its saved match.' : 'The match will be lost.'}</p><div class="opts"><button class="btn red" data-v="y">Leave</button><button class="btn" data-v="n">Stay</button></div>`, t => ({ v: t.dataset.v }))
-      .then(v => { if (v === 'y') { if (ui.online) L.Net.leave(); ui.g = null; ui.actionResolve = null; ui.pending = null; route(); } });
+      .then(v => { if (v === 'y') { if (ui.online) L.Net.leave(); ui.g = null; ui.actionResolve = null; ui.pending = null; ui.titleResolve = null; route(); } });
   }
+
+  /* ---------------- title pick screen (after the coin flip, before the first Opening Bell) ---------------- */
+  document.addEventListener('click', e => {
+    const c = e.target.closest('#title-screen .card.pick');
+    if (c && ui.titleResolve) ui.titleResolve(c.dataset.id);
+  });
+  function renderTitleScreen() {
+    const g = ui.g;
+    let el = document.getElementById('title-screen');
+    if (!g || g.phase !== 'titles') { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'title-screen'; el.className = 'title-screen'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Choose your Title'); document.body.appendChild(el); }
+    const pk = g.titlePicker, mine = pk === ui.me && !!ui.titleResolve;
+    const owner = id => [0, 1].find(i => g.P(i).title === id);
+    const who = i => (i === ui.me ? 'You' : g.nameOf(i));
+    const side = i => (i === 0 ? 'HEADS' : 'TAILS');
+    const head = pk == null ? 'Titles chosen' : mine ? 'Choose your Title' : `${esc(g.nameOf(pk))} is choosing a Title…`;
+    const sub = pk == null ? '' : pk === g.first
+      ? `${side(g.first)} won the coin flip: ${esc(who(g.first))} ${g.first === ui.me ? 'go' : 'goes'} first and ${g.first === ui.me ? 'pick' : 'picks'} first.`
+      : `${esc(who(pk))} ${pk === ui.me ? 'pick' : 'picks'} from the Titles that are left.`;
+    el.innerHTML = `<div class="ts-box"><h2>${head}</h2><p class="note">${sub} Each Title can only be held by one player. It sits outside your deck and works all match.</p>
+<div class="ts-cards">${L.TITLES.map(id => {
+      const o = owner(id);
+      const cls = o != null ? 'taken' : mine ? 'pick' : 'wait';
+      return `<div class="ts-slot ${cls}">${L.cardHTML(C(id), { cls, tab: mine && o == null })}<span class="ts-tag">${o != null ? `${side(o)} · ${esc(who(o))}` : mine ? 'Click to take' : 'Available'}</span></div>`;
+    }).join('')}</div>
+<div class="ts-foot"><button class="btn red" id="ts-quit">${ui.online ? 'Leave match' : 'Quit'}</button></div></div>`;
+    el.querySelector('#ts-quit').onclick = quitMatch;
+    if (mine) { const f = el.querySelector('.card.pick'); if (f && !el.contains(document.activeElement)) f.focus({ preventScroll: true }); }
+  }
+  L.ui.renderTitleScreen = renderTitleScreen;
 
   /* ---------------- board render ---------------- */
   function renderStatus() {
@@ -344,6 +374,7 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
     return { opening: 'OPENING BELL', closing: 'CLOSING BELL', end: 'CLOSING BELL', setup: 'DEALING' }[g.phase] || '';
   }
   function render() {
+    renderTitleScreen();
     const g = ui.g; if (!g || $('#game').hidden) return;
     const meI = ui.me, opI = 1 - meI, me = g.P(meI), op = g.P(opI), pend = ui.pending;
     const free = !!ui.actionResolve && !pend && g.canAct(meI);
