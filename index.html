@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIQUIDATION</title>
+<meta name="claude:search" content="LIQUIDATION is a playable browser card battler set in the Flesh Market universe: you build a Portfolio from two factions and fight an AI opponent (easy, medium or hard) or a friend online for three Colonies, taking turns one action at a time while a live Sector Index shifts unit Power. It looks like a pixel-art casino floor seen through a green phosphor terminal, with trading-card frames similar to Pokémon or Yu-Gi-Oh. A gallery shows all 130 cards with open art windows, rarity frames and the News deck.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/liquidation.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo">LIQUIDATION<small>FLESH MARKET · CARD BATTLER v0.1</small></div>
+  <nav class="tabs"><a href="#play" data-v="play">Play</a><a href="#gallery" data-v="gallery">Card gallery</a></nav>
+  <div class="sndwrap">
+    <button class="sndbtn" id="snd" aria-haspopup="true" aria-expanded="false" aria-controls="snd-panel">Sound ▾</button>
+    <div class="sndpanel" id="snd-panel" hidden>
+      <label class="sndrow"><input type="checkbox" id="snd-on"> Sound on</label>
+      <label class="sndrow" for="snd-vol">Volume <span id="snd-pct">70%</span></label>
+      <input type="range" id="snd-vol" min="0" max="100" step="5" value="70" aria-label="Sound volume">
+    </div>
+  </div>
+  <label class="speed">Animations <select id="anim-speed" aria-label="Animation speed"><option value="1">Slow</option><option value="0.6">Normal</option><option value="0.3">Fast</option></select></label>
+  <div class="status">Flesh Station · Deck 4 · The Floor</div>
+</header>
+<section id="setup"></section>
+<section id="game" hidden></section>
+<section id="gallery" hidden></section>
+<script src="js/art.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/net.js"></script>
+<script src="js/render.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
