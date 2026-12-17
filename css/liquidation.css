@@ -432,3 +432,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ts-slot.pick .ts-tag { color: var(--warn); }
 .ts-foot { margin-top: 18px; }
 @media (prefers-reduced-motion: reduce) { .coin { animation: none; } }
+
+/* Titles have no rarity: all four share one platinum "charter" frame with crown corners */
+.card.r-T { background: linear-gradient(145deg, #f4f7fa, #9fb0bf 28%, #e6ecf1 52%, #6f8294 78%, #dfe6ec); padding: .36em; box-shadow: 0 .25em .7em #000c, 0 0 .55em #cfe3ff55; }
+.card.r-T::before { content: '♛'; position: absolute; left: 50%; top: -.05em; transform: translateX(-50%); font-size: .9em; line-height: 1; color: #1b2a4a; background: #e6ecf1; padding: 0 .3em; border-radius: .3em; z-index: 2; pointer-events: none; }
+.card.r-T .in { border: .1em double #1b2a4a; outline: .06em solid #cfe3ff; outline-offset: -.22em; }
+.card.r-T .c-type .rar { color: #cfe3ff; letter-spacing: .05em; }
