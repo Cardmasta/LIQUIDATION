@@ -7,6 +7,8 @@
   const MAIN_FACS = ['CO', 'SY', 'VO', 'GU'];
   const FAC_ART = { CO: 'CO-12', SY: 'SY-10', VO: 'VO-12', GU: 'GU-12' }; // each faction's Legendary, shown on its picker tile
   const HERO_CARDS = ['SY-10', 'NE-08', 'VO-12'];
+  const LOG_IC = { death: '✖', hurt: '✚', gain: 'Ƒ', market: '⇄', warn: '⚠', clash: '⚔', event: '◆', info: '·', control: '◐', win: '★' };
+  const SEC_ART = { CO: 'CO-12', SY: 'SY-10', VO: 'VO-12', GU: 'GU-12', NE: 'NE-08', MR: 'MR-14' }; // banner art for each gallery section
   const LEVELS = { easy: ['Easy', 'Plays loose and passes a lot.', 1, 'Intern'], medium: ['Medium', 'Solid, greedy play.', 2, 'Analyst'], hard: ['Hard', 'Simulates every move before it commits.', 3, 'Quant'] };
   /* match record, kept in this browser */
   const loadRec = () => { try { return JSON.parse(localStorage.getItem('liquidation-record') || 'null') || {}; } catch (e) { return {}; } };
@@ -50,6 +52,8 @@
     if (view === 'gallery') renderGallery(); else if (!ui.g) renderSetup(); else render();
     renderTitleScreen();
     renderStatus();
+    // the #gallery / #play hash would otherwise scroll the page so the title hides under the sticky top bar
+    if (ui.view !== view) { ui.view = view; requestAnimationFrame(() => window.scrollTo(0, 0)); }
   }
 
   /* ---------------- setup ---------------- */
@@ -72,7 +76,7 @@ ${saved ? `<div class="go"><button class="btn bet" id="b-resume">Resume match ${
 <p>A Flesh Market card battle. Conquer 2 of 3 Colonies or drive the other side's Solvency from 30 to 0.</p></div>
 <div class="fan" aria-hidden="true">${HERO_CARDS.map(id => L.cardHTML(C(id))).join('')}</div></div>
 ${recordHTML()}
-<div class="modes"><button class="mode${!online ? ' on' : ''}" data-mode="ai"><b>Vs The Algorithm</b>Single player against the AI</button><button class="mode${online ? ' on' : ''}" data-mode="online"><b>Online</b>Two players, two devices</button></div>
+<div class="modes"><button class="mode${!online ? ' on' : ''}" data-mode="ai"><span class="ma" aria-hidden="true">${L.artHTML(C('VO-12'))}</span><b>Vs The Algorithm</b>Single player against the AI</button><button class="mode${online ? ' on' : ''}" data-mode="online"><span class="ma" aria-hidden="true">${L.artHTML(C('NE-07'))}</span><b>Online</b>Two players, two devices</button></div>
 <h3>1 · Pick 2 factions for your Portfolio (+ Neutral) <span class="cnt">${s.facs.length}/2 picked</span></h3>
 <div class="fac-pick">${MAIN_FACS.map(f => { const F = L.FACTIONS[f]; return `<button class="fac${s.facs.includes(f) ? ' on' : ''}" style="--c:${F.color}" data-fac="${f}" aria-pressed="${s.facs.includes(f)}"><span class="fa" aria-hidden="true">${L.artHTML(C(FAC_ART[f]))}</span><b>${F.name}</b><span class="fs">${F.style}</span>${s.facs.includes(f) ? '<span class="picked">✓ Picked</span>' : ''}</button>`; }).join('')}</div>
 ${portfolioPreview(s.facs)}
@@ -476,7 +480,7 @@ ${clashBadge(c)}
     const floor = g.floor.map(fc => {
       const card = C(fc.id), cost = g.cost(meI, card, 'hire', fc), inf = g.inflation(fc);
       const ok = free && g.playCheck(meI, 'floor', fc.iid);
-      return L.cardHTML(card, { fiid: fc.iid, cost, g, cls: ok ? 'playable' : (free ? 'dim' : ''), tab: true, extra: `<span class="price">HIRE ${cost}Ƒ${inf ? ` · +${inf} infl.` : ''}</span>` });
+      return L.cardHTML(card, { fiid: fc.iid, cost, g, cls: ok ? 'playable' : (free ? 'dim' : ''), tab: true, extra: `<span class="ptag" title="Hire for ${cost} Ƒ${inf ? ` (includes +${inf} inflation)` : ''}"><b>${cost}Ƒ</b>${inf ? `<i>+${inf}</i>` : ''}</span>` });
     }).join('');
     // short reason a hand card can't be played right now
     const whyNot = card => {
@@ -492,11 +496,14 @@ ${clashBadge(c)}
       if (card.type === 'Property') return 'FULL';
       return 'NO TARGET';
     };
-    const hand = me.hand.map(h => {
+    const nh = me.hand.length;
+    const hand = me.hand.map((h, hi) => {
       const card = C(h.id);
       const ok = free && (ui.mode === 'liq' || g.playCheck(meI, 'hand', h.iid));
       const why = free && !ok ? whyNot(card) : '';
-      return L.cardHTML(card, { iid: h.iid, cost: card.costX ? undefined : g.cost(meI, card, 'hand'), g, cls: ok ? 'playable' : (free ? 'dim' : ''), tab: true, extra: why ? `<span class="why">${why}</span>` : '' });
+      const t = hi - (nh - 1) / 2; // fan: slight arc, centre card highest
+      return L.cardHTML(card, { iid: h.iid, cost: card.costX ? undefined : g.cost(meI, card, 'hand'), g, cls: ok ? 'playable' : (free ? 'dim' : ''), tab: true, extra: why ? `<span class="why">${why}</span>` : '' })
+        .replace('style="--fc:', `style="--fr:${(t * 1.6).toFixed(1)}deg;--fy:${(t * t * 1.2).toFixed(1)}px;z-index:${hi + 1};--fc:`);
     }).join('');
     const news = g.currentNews ? g.news(g.currentNews) : null, intel = me.intel ? g.news(me.intel) : null;
     const turnCls = g.phase === 'trading' ? (g.actor === meI ? 'mine' : 'theirs') : '';
@@ -531,7 +538,7 @@ ${clashBadge(c)}
  <div class="panel floor-wrap"><h4>THE FLOOR <span>1 Hire per round · Market ${g.market.length} left</span></h4>${hireMsg !== true && g.phase === 'trading' ? `<div class="hiremsg">${esc(hireMsg)}</div>` : ''}<div class="floor">${floor}</div></div>
  <div class="panel positions"><h4 style="margin:0;font:12px Silkscreen,monospace;color:var(--gold)">YOUR POSITIONS ${me.positions.length}/${g.maxPositions(meI)} <span style="color:var(--dim);font:15px VT323,monospace">· closing is free</span></h4>
   ${me.positions.length ? me.positions.map(x => { const t = g.ticks(x); return `<div class="pos"><span>${x.dir === 'L' ? '▲ LONG' : '▼ SHORT'} ${x.sector} x${x.lev}</span><span class="${t < 0 ? 'bad' : 'v'}">${sign(t)} → ${g.positionValue(x)}Ƒ</span><button class="btn" data-close="${x.id}" ${free ? '' : 'disabled'} style="min-height:30px;padding:0 8px">Close</button></div>`; }).join('') : '<div class="note">None open.</div>'}</div>
- <div class="log" id="log">${g.logLines.slice(-160).map(l => `<div class="${l.cls}">${esc(l.msg)}</div>`).join('')}</div>
+ <div class="log" id="log">${g.logLines.slice(-160).map(l => `<div class="${l.cls || 'info'}"${LOG_IC[l.cls] ? ` data-ic="${LOG_IC[l.cls]}"` : ''}>${esc(l.msg)}</div>`).join('')}</div>
 </div>`;
     hidePeek();
     const lg = $('#log'); lg.scrollTop = lg.scrollHeight;
@@ -540,6 +547,20 @@ ${clashBadge(c)}
   ui.render = render;
   const sp = document.getElementById('anim-speed');
   if (sp) { sp.value = String(L.Anim.speed()); sp.addEventListener('change', () => L.Anim.setSpeed(parseFloat(sp.value))); }
+  /* card tilt: gallery and hand cards lean toward the pointer, with a light foil shine */
+  const tiltOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(hover: hover)').matches;
+  document.addEventListener('mousemove', e => {
+    const c = e.target.closest && e.target.closest('.grid .card, .hand .card'); if (!c || !tiltOK()) return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    c.style.setProperty('--ry', ((x - .5) * 16).toFixed(1) + 'deg'); c.style.setProperty('--rx', ((.5 - y) * 12).toFixed(1) + 'deg');
+    c.style.setProperty('--mx', (x * 100).toFixed(0) + '%');
+    if (!c.querySelector(':scope > .shine')) { const s = document.createElement('i'); s.className = 'shine'; s.setAttribute('aria-hidden', 'true'); c.appendChild(s); }
+    c.classList.add('tilt');
+  });
+  document.addEventListener('mouseout', e => {
+    const c = e.target.closest && e.target.closest('.card.tilt'); if (!c || c.contains(e.relatedTarget)) return;
+    c.classList.remove('tilt'); ['--rx', '--ry'].forEach(k => c.style.removeProperty(k));
+  });
   /* hover preview: a big copy of the card you rest on, beside it (replaces the old sidebar inspector) */
   let peekEl = null, peekFor = null;
   function hidePeek() { if (peekEl) peekEl.hidden = true; peekFor = null; }
@@ -575,13 +596,14 @@ ${clashBadge(c)}
     const sections = Object.keys(L.FACTIONS).map(f => {
       const cards = list.filter(c => c.faction === f); if (!cards.length) return '';
       const F = L.FACTIONS[f];
-      return `<div class="g-sec" style="--c:${F.color}">${F.name.toUpperCase()}<span>${F.style} · ${cards.length} card${cards.length > 1 ? 's' : ''}</span></div>` + cards.map(c => L.cardHTML(c, { foil: s.foil })).join('');
+      return `<div class="g-sec g-ban" style="--c:${F.color}">${SEC_ART[f] && C(SEC_ART[f]) ? `<span class="sa" aria-hidden="true">${L.artHTML(C(SEC_ART[f]))}</span>` : ''}<b>${F.name.toUpperCase()}</b><span>${F.style} · ${cards.length} card${cards.length > 1 ? 's' : ''}</span></div>` + cards.map(c => L.cardHTML(c, { foil: s.foil })).join('');
     }).join('');
     const demo = ['C', 'U', 'R', 'E', 'L', 'P'].map(r => L.cardHTML(C('SY-04'), { rarity: r, foil: s.foil })).join('');
     $('#gallery').innerHTML = `
-<div class="g-head"><h1>CARD GALLERY<small>130 cards from rulebook v0.1 · ${list.length} shown · art windows are open 4:3 slots</small></h1>
+<div class="g-head g-hero"><h1>CARD GALLERY<small>${L.CARD_LIST.length} cards · 4 factions + Neutral + Mercenary · ${list.length} shown</small></h1>
+ <div class="g-fan" aria-hidden="true">${['CO-12', 'SY-10', 'NE-08', 'VO-12', 'GU-12'].map(id => L.cardHTML(C(id))).join('')}</div>
  <input id="g-q" type="search" placeholder="Search name or text" value="${esc(s.q)}" aria-label="Search cards"></div>
-<div class="g-head">
+<div class="g-head g-filters">
  <div class="chips">${chip('fac', 'ALL', 'All factions')}${Object.keys(L.FACTIONS).map(f => chip('fac', f, L.FACTIONS[f].name, L.FACTIONS[f].color)).join('')}</div>
  <div class="chips">${['ALL', 'Asset', 'Gear', 'Contract', 'Property', 'Title'].map(t => chip('type', t, t === 'ALL' ? 'All types' : t)).join('')}</div>
  <div class="chips">${['ALL', 'C', 'U', 'R', 'E', 'L'].map(r => chip('rar', r, r === 'ALL' ? 'All rarities' : { C: 'Common', U: 'Uncommon', R: 'Rare', E: 'Epic', L: 'Legendary' }[r])).join('')}</div>
