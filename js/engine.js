@@ -200,7 +200,7 @@
       }
       return Math.max(0, c);
     }
-    maxPositions(p) { return this.P(p).title === 'NE-18' ? 3 : 2; }
+    maxPositions(p) { return 2; }
     positionCost(p) { return (this.P(p).title === 'NE-18' || this.has(p, 'SY-05')) ? 0 : 1; }
     ticks(pos) { const d = this.sectors[pos.sector] - pos.entry; return pos.dir === 'L' ? d : -d; }
     // Closing pays back the stake (what was paid to open it) +/- ticks x leverage; Market Maker adds +2 only on a profit
@@ -471,7 +471,7 @@
       await this.anim({ type: 'title' });
       if (this.pickTitles) await this.chooseTitles();
       await this.anim({ type: 'bell', bell: 'opening' });
-      for (const p of [0, 1]) await this.draw(p, 5);
+      for (const p of [0, 1]) await this.draw(p, p === this.first ? 6 : 5); // round-1 initiative player starts with 6
       for (const p of [0, 1]) {
         const me = this.P(p);
         let back = await this.ctrl[p].chooseMulti(this, p, me.hand.map(h => h.iid), 'Reorg: mark cards to shuffle back and redraw (or keep all).', { why: 'reorg' });
@@ -567,14 +567,14 @@
       this.colonies.forEach(c => { if (c.conqueredBy === p) src.push({ kind: 'col', k: c.k, amt: 1 }); });
       this.colonies.forEach(c => { const inc = this.cm(c.k).inc; if (inc && inc.f && this.pct(c, p) >= 60) src.push({ kind: 'col', k: c.k, amt: inc.f }); });
       const div = src.reduce((t, x) => t + x.amt, 0);
-      if (me.title === 'NE-19' && this.unitsOf(p).length >= 2) src.push({ kind: 'title', amt: 1 });
+      if (me.title === 'NE-19' && this.unitsOf(p).length >= 2) src.push({ kind: 'title', amt: 2 });
       const tot = src.reduce((t, x) => t + x.amt, 0);
       if (tot) await this.anim({ type: 'div', p, sources: src, from: me.f, to: me.f + tot, text: `${me.name} · DIVIDENDS · +${tot} Ƒ` });
       if (div > 0) {
         me.f += div; this.log(`Dividends: ${me.name} +${div} Ƒ.`, 'gain');
         const booth = this.hasProp(op, 'CO-20'); if (booth) this.gainF(op, booth, 'FRS Tax Booth');
       }
-      if (me.title === 'NE-19' && this.unitsOf(p).length >= 2) { me.f += 1; this.log('Shareholder: +1 Ƒ.', 'gain'); }
+      if (me.title === 'NE-19' && this.unitsOf(p).length >= 2) { me.f += 2; this.log('Shareholder: +2 Ƒ.', 'gain'); }
       for (const c of this.colonies) {
         const inc = this.cm(c.k).inc; if (!inc || this.pct(c, p) < 60) continue;
         if (inc.solv) { await this.anim({ type: 'solv', p, amt: inc.solv, text: `${me.name} · ${c.name.toUpperCase()} · +${inc.solv} Solvency` }); this.gainSolv(p, inc.solv, c.name); }
@@ -615,8 +615,8 @@
       for (const p of [this.initiative, 1 - this.initiative]) {
         const me = this.P(p);
         if (me.title === 'NE-20' && me.lobbyistUsed !== this.turn) {
-          const re = await this.ctrl[p].chooseOption(this, p, `Lobbyist (once per round): bury "${n.name}" and flip a new News card?`, [{ label: 'Keep it', value: false }, { label: 'Bury & reflip', value: true }], false, { why: 'lobbyist', news: n });
-          if (re) { me.lobbyistUsed = this.turn; this.newsDiscard.push(n.id); n = this.peekNews(); this.newsDeck.shift(); this.log(`${me.name} lobbies — new News: ${n.name} — ${n.text}`, 'news'); await this.anim({ type: 'news', id: n.id }); break; }
+          const re = await this.ctrl[p].chooseOption(this, p, `Lobbyist (once per round): bury "${n.name}", flip a new News card and draw 2?`, [{ label: 'Keep it', value: false }, { label: 'Bury & reflip', value: true }], false, { why: 'lobbyist', news: n });
+          if (re) { me.lobbyistUsed = this.turn; await this.draw(p, 2); this.newsDiscard.push(n.id); n = this.peekNews(); this.newsDeck.shift(); this.log(`${me.name} lobbies — new News: ${n.name} — ${n.text}`, 'news'); await this.anim({ type: 'news', id: n.id }); break; }
         }
       }
       const shifts = n.shifts.map(x => x.slice());

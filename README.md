@@ -31,6 +31,7 @@ the animation plays. The winner takes initiative in round 1 and picks a Title fi
 picks from the 3 left, so both players always hold different Titles. Then the first Opening Bell rings. There is no
 signing bonus and no first-Hire rule, and no Title gives Ƒ at the start of the match. The Seat has Floor Priority:
 each round its holder's opponent can't Hire until the holder has Hired or passed.
+The round-1 initiative player starts with 6 cards instead of 5.
 
 ## Online play
 Host picks Online -> Host a match and shares the 5-letter code; the other player opens the same page, picks Online -> Join.
