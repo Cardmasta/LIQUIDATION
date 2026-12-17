@@ -92,8 +92,7 @@
     }
 
     setFirstHire() {
-      const seats = [0, 1].filter(i => this.players[i].title === 'NE-17');
-      this.firstHireBy = seats.length === 1 ? seats[0] : 1 - this.first;
+      this.firstHireBy = 1 - this.first; // the player without round-1 initiative makes the first Hire
     }
 
     /* ---- determinism helpers ---- */
@@ -489,7 +488,7 @@
           this.log(`${me.name} Reorgs ${ret.length} card(s).`);
         }
       }
-      this.log(`${this.nameOf(this.first)} has initiative in round 1. ${this.nameOf(1 - this.first)} gets the +1 Ƒ signing bonus. ${this.nameOf(this.firstHireBy)} makes the first Hire.`, 'event');
+      this.log(`${this.nameOf(this.first)} has initiative in round 1. ${this.nameOf(this.firstHireBy)} makes the first Hire.`, 'event');
       while (this.winner == null) {
         await this.playRound();
         if (this.turn >= 200 && this.winner == null) {
@@ -553,8 +552,8 @@
       const newMax = Math.min(10, me.maxF + 1);
       let nf = newMax + me.bank + me.savings;
       const extra = []; if (me.bank) extra.push(`${me.bank} banked`); if (me.savings) extra.push(`${me.savings} savings`);
-      if (this.turn === 1 && p !== this.first) { nf += 1; extra.push('+1 signing bonus'); }
       if (this.turn === 1 && me.title === 'NE-17') { nf += 2; extra.push('+2 The Seat'); }
+      if (this.turn === 1 && me.title === 'NE-18') { nf += 1; extra.push('+1 Market Maker'); }
       await this.anim({ type: 'refill', p, from: me.f, to: nf, text: `${me.name} · REFILL · ${nf} Ƒ` });
       me.maxF = newMax; me.f = nf; me.bank = 0; me.savings = 0;
       Object.assign(me, { hires: 0, hireLimit: 1, hireDiscount: 0, liquidated: false, loaded: false, rerollUsed: false, repairDrawUsed: false, passed: false });
