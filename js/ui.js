@@ -176,7 +176,7 @@ ${online ? '<h3>2 · Play online</h3>' + onlineBox : `<h3>2 · Difficulty</h3><d
 <div class="row"><span>Sector</span>${L.SECTORS.map(s => `<button class="btn${st.s === s ? ' on' : ''}" data-v="s:${s}">${s} ${sign(g.sectors[s])}</button>`).join('')}</div>
 <div class="row"><span>Side</span><button class="btn bet${st.d === 'L' ? ' on' : ''}" data-v="d:L">Long ▲</button><button class="btn bet${st.d === 'S' ? ' on' : ''}" data-v="d:S">Short ▼</button></div>
 <div class="row"><span>Leverage</span>${[1, 2, 3].map(l => `<button class="btn bet${st.l === l ? ' on' : ''}" data-v="l:${l}">x${l}</button>`).join('')}</div>
-<p class="note">Closing pays 1 + (ticks in your favor × leverage). Margin Call when ${4 - st.l} tick${4 - st.l > 1 ? 's' : ''} go against you: the Position closes at 0 and you Liquidate one of your units in that sector (or lose 2 Solvency).</p>
+<p class="note">Closing pays back the ${cost} Ƒ you paid, plus or minus (ticks × leverage), never below 0.${g.P(ui.me).title === 'NE-18' ? ' Market Maker: +2 Ƒ more if it closes in profit.' : ''} Margin Call when ${4 - st.l} tick${4 - st.l > 1 ? 's' : ''} go against you: the Position closes at 0 and you Liquidate one of your units in that sector (or lose 2 Solvency).</p>
 <div class="opts"><button class="btn gold" data-v="ok" ${st.s ? '' : 'disabled'}>Open position</button><button class="btn red" data-v="x">Cancel</button></div>`;
     return modal(draw(), (t, bg) => {
       const v = t.dataset.v;

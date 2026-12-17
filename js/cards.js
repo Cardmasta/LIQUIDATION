@@ -124,7 +124,7 @@ NE-14|Audit|Contract|2|-|-|C|Reveal your opponent's hand. Gain 1 Ƒ for each Con
 NE-15|All In|Contract|3|-|-|E|Wager all your remaining Ƒ (min 3). Win: double it and draw 2 cards. Lose: Dunce one of your units.|
 NE-16|Slot Machine Bank|Property|3|Casino|-|U|Each player may Wager 1 at Opening Bell. On a 6, the bettor gains 6 Ƒ. Otherwise you gain the 1 Ƒ.|
 NE-17|The Seat|Title|0|-|-|T|Only one copy is active server-wide. Floor Priority: each round, your opponent can't Hire until you have Hired or passed.|
-NE-18|Market Maker|Title|0|-|-|T|You may hold 3 open Positions, and Positions cost 0 Ƒ to open. Your Positions pay +2 Ƒ when you close them.|
+NE-18|Market Maker|Title|0|-|-|T|You may hold 3 open Positions, and Positions cost 0 Ƒ to open. Your Positions pay +2 Ƒ when you close them in profit.|
 NE-19|Shareholder|Title|0|-|-|T|At Opening Bell, gain 1 Ƒ if you have 2 or more units in play.|
 NE-20|Lobbyist|Title|0|-|-|T|Once per round at Opening Bell, discard the flipped News card and flip a new one.|
 MR-01|Day Laborer|Asset|1|Logistics|1/2|C|Mobile. Severance 1.|

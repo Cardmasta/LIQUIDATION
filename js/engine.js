@@ -203,7 +203,8 @@
     maxPositions(p) { return this.P(p).title === 'NE-18' ? 3 : 2; }
     positionCost(p) { return (this.P(p).title === 'NE-18' || this.has(p, 'SY-05')) ? 0 : 1; }
     ticks(pos) { const d = this.sectors[pos.sector] - pos.entry; return pos.dir === 'L' ? d : -d; }
-    positionValue(pos) { return Math.max(0, 1 + this.ticks(pos) * pos.lev) + (pos.mm ? 2 : 0); } // Market Maker: +2 on close
+    // Closing pays back the stake (what was paid to open it) +/- ticks x leverage; Market Maker adds +2 only on a profit
+    positionValue(pos) { const t = this.ticks(pos) * pos.lev; return Math.max(0, (pos.stake == null ? 1 : pos.stake) + t) + (pos.mm && t > 0 ? 2 : 0); }
     capOf(c) { return Math.min(c.zoning != null ? 2 : 4, (L.COLONY_FX[c.name] && L.COLONY_FX[c.name].m.cap) || 4); }
     ctrlStep(c) { return (L.COLONY_FX[c.name] && L.COLONY_FX[c.name].m.ctrl) || 5; }
     canEnter(p, k, mobile) {
@@ -442,7 +443,7 @@
       const cost = free ? 0 : this.positionCost(p);
       if (me.f < cost) return false;
       me.f -= cost;
-      me.positions.push({ id: this.nid++, sector, dir, lev, entry: this.sectors[sector], mm: me.title === 'NE-18' });
+      me.positions.push({ id: this.nid++, sector, dir, lev, entry: this.sectors[sector], mm: me.title === 'NE-18', stake: cost });
       this.log(`${me.name} opens ${dir === 'L' ? 'LONG' : 'SHORT'} ${L.SECTOR_NAMES[sector]} x${lev} @ ${SIGN(this.sectors[sector])}.`, 'market');
       this.emit(); return true;
     }
