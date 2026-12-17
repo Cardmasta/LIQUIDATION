@@ -376,6 +376,7 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
   function render() {
     renderTitleScreen();
     const g = ui.g; if (!g || $('#game').hidden) return;
+    if (L.Anim && L.Anim.sectorCheck) L.Anim.sectorCheck(g);
     const meI = ui.me, opI = 1 - meI, me = g.P(meI), op = g.P(opI), pend = ui.pending;
     const free = !!ui.actionResolve && !pend && g.canAct(meI);
     const ph = phaseText(g);

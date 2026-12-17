@@ -107,7 +107,7 @@
     node.connect(g); g.connect(out); osc.start(t); osc.stop(t + o.attack + o.decay + 0.05);
   }
   // every sound, written against any AudioContext (live, or offline for previews). Returns its length in seconds.
-  const VOL = { coin: 1.6, coinland: 1.4, draw: 2.4, whoosh: 2.4, slap: 1.8, impact: 1.6, destroy: 1.6, conquer: 0.9 };
+  const VOL = { tickup: 2.2, tickdn: 2.2, coin: 1.6, coinland: 1.4, draw: 2.4, whoosh: 2.4, slap: 1.8, impact: 1.6, destroy: 1.6, conquer: 0.9 };
   function score(ctx, out0, t, kind) {
     let out = out0;
     if (VOL[kind]) { out = ctx.createGain(); out.gain.value = VOL[kind]; out.connect(out0); }
@@ -145,6 +145,13 @@
         [[1, .14], [2.76, .08], [5.4, .04]].forEach(([r, a]) => tone(ctx, out, t, { f0: 1900 * r, peak: a, attack: 0.002, decay: 0.6 }));
         [0.09, 0.15].forEach((d, i) => tone(ctx, out, t + d, { f0: 1900, peak: 0.06 / (i + 1), attack: 0.002, decay: 0.25 }));
         return 0.9;
+      case 'tickup': case 'tickdn': { // stock-ticker blip: a click and a short two-note chirp, rising or falling
+        const up = kind === 'tickup';
+        noiseHit(ctx, out, t, { f0: 6000, q: 2, peak: 0.6, attack: 0.001, decay: 0.012, hp: 3000 });
+        tone(ctx, out, t, { type: 'square', f0: up ? 1320 : 1760, peak: 0.2, attack: 0.002, decay: 0.04, lp: 4000 });
+        tone(ctx, out, t + 0.045, { type: 'square', f0: up ? 1760 : 1320, peak: 0.2, attack: 0.002, decay: 0.05, lp: 4000 });
+        return 0.12;
+      }
       case 'conquer': { // victory fanfare: brassy arpeggio up to a held chord, over a big bell
         const notes = [523.25, 659.25, 783.99, 1046.5];
         notes.forEach((f, i) => tone(ctx, out, t + i * 0.13, { type: 'sawtooth', f0: f, peak: 0.12, attack: 0.02, decay: 0.3, lp: 2400 }));
@@ -256,11 +263,12 @@
     if (fx.pulse != null) { const u = $(`[data-uid="${fx.pulse}"]`); if (u) u.classList.add('pulse'); }
   }
   // count a number shown in an element from a to b, one step at a time
-  async function countUp(el, a, b, stepMs, fmt) {
+  async function countUp(el, a, b, stepMs, fmt, sound) {
     if (!el || a === b) return;
     const dir = b > a ? 1 : -1, steps = Math.abs(b - a);
     const per = Math.max(30, Math.min(stepMs, 1600 / steps));
     for (let v = a + dir; dir > 0 ? v <= b : v >= b; v += dir) {
+      if (sound) sfx(sound);
       el.textContent = fmt ? fmt(v) : String(v);
       el.classList.remove('tickpop'); void el.offsetWidth; el.classList.add('tickpop');
       await wait(per);
@@ -321,6 +329,20 @@
 <div class="coin-stage"><div class="coin" style="--end:${end}deg;animation-duration:${dur}ms"><div class="face h"><b>H</b><small>HEADS</small></div><div class="face t"><b>T</b><small>TAILS</small></div></div></div>
 <div class="coin-sides"><span class="${win === 0 ? 'won' : ''}">HEADS · ${L.esc(who(0))}</span><span class="${win === 1 ? 'won' : ''}">TAILS · ${L.esc(who(1))}</span></div>
 <h1 class="coin-res" style="animation-delay:${dur}ms">${win === 0 ? 'HEADS' : 'TAILS'}<br><small>${L.esc(who(win))} ${win === L.ui.me ? 'go' : 'goes'} first</small></h1>`, 2200 + 2000);
+  }
+
+  /* Sector Index sound: News and market moves tick inside their animation; card effects (Market Rumor, Pump,
+   * Stock Analyst...) change a sector with no animation, so the board render calls sectorCheck to tick for those. */
+  const sect = { g: null, seen: {} };
+  function sectorCheck(g) {
+    if (!g || g.sim) return;
+    if (sect.g !== g) { sect.g = g; sect.seen = Object.assign({}, g.sectors); return; }
+    let n = 0;
+    for (const s of L.SECTORS) {
+      const v = g.sectors[s], was = sect.seen[s];
+      if (was !== undefined && v !== was) sfx(v > was ? 'tickup' : 'tickdn', 70 * n++);
+      sect.seen[s] = v;
+    }
   }
 
   function sourceEl(src, p) {
@@ -455,7 +477,8 @@
           const tile = $(`.tk[data-s="${t.s}"]`); if (!tile) continue;
           const b = tile.querySelector('b');
           tile.classList.add('flash');
-          await countUp(b, t.from, t.to, 380, v => `${v > 0 ? '▲' : v < 0 ? '▼' : '■'}${L.sign(v)}`);
+          sect.seen[t.s] = t.to;
+          await countUp(b, t.from, t.to, 380, v => `${v > 0 ? '▲' : v < 0 ? '▼' : '■'}${L.sign(v)}`, t.to > t.from ? 'tickup' : 'tickdn');
           tile.classList.remove('up', 'dn', 'flat'); tile.classList.add(t.to > 0 ? 'up' : t.to < 0 ? 'dn' : 'flat');
           await wait(250);
           tile.classList.remove('flash');
@@ -518,5 +541,5 @@
   }
 
   function setSpeed(v) { speed = v; try { localStorage.setItem('liquidation-anim', String(v)); } catch (e) { } }
-  L.Anim = { run, decorate, setSpeed, speed: () => speed, bellScore, score, setSound, setVolume };
+  L.Anim = { run, decorate, setSpeed, speed: () => speed, bellScore, score, setSound, setVolume, sectorCheck };
 })(window.LIQ = window.LIQ || {});

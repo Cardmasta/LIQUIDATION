@@ -415,7 +415,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .coin-res small { display: block; font-size: .4em; color: var(--ink); text-shadow: none; margin-top: 8px; }
 @keyframes coinres { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
 /* title pick screen */
-.title-screen { position: fixed; inset: 0; z-index: 60; background: radial-gradient(circle, #160308 0%, #000 75%); display: grid; place-items: center; overflow: auto; padding: 16px; }
+.title-screen { position: fixed; inset: 0; z-index: 48; background: radial-gradient(circle, #160308 0%, #000 75%); display: grid; place-items: center; overflow: auto; padding: 16px; }
 .ts-box { width: min(1000px, 100%); text-align: center; }
 .ts-box h2 { margin: 0 0 8px; font: clamp(26px, 4vw, 48px) 'Silkscreen', monospace; color: var(--gold); text-shadow: .06em .06em 0 var(--red); }
 .ts-box > .note { margin: 0 auto 18px; max-width: 720px; }
