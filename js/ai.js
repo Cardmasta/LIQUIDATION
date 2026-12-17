@@ -17,21 +17,21 @@
   function sectorWeight(g, p, s) { let w = 0; g.allUnits().forEach(u => { if (C(u.id).sector === s) w += u.owner === p ? 1 : -1; }); return w; }
 
   const CONTRACT_VALUE = {
-    'CO-15': (g, p) => (g.P(p).solvency < 22 ? 4 : 0.3),
+    'CO-15': (g, p) => (g.P(p).solvency < 22 ? 4.8 : 1.1),
     'CO-16': (g, p) => (g.colonies.some(c => g.pct(c, p) >= 75 && c.conqueredBy == null) ? 3 : 0.2),
     'CO-17': (g, p) => (g.colonies.some(c => c.units[p].length && g.sidePower(c, 1 - p) > g.sidePower(c, p) + 2) ? 2 : 0),
     'CO-18': (g, p) => (g.colonies.some(c => c.units[1 - p].length > 2 && c.units[p].length <= 2) ? 2.5 : 0),
-    'SY-12': () => 1.5, 'SY-13': () => 2.5, 'SY-14': () => 3, 'SY-15': () => 1,
+    'SY-12': () => 2.3, 'SY-13': () => 2.5, 'SY-14': () => 3, 'SY-15': () => 1,
     'SY-16': () => 4, 'SY-17': () => 3.5, 'SY-18': (g, p) => (g.P(1 - p).positions.some(x => x.dir === 'S') ? 4 : 0.5), 'SY-19': () => 7,
     'VO-16': (g, p) => (g.unitsOf(p).some(u => g.colonies[u.col].units[1 - p].length) ? 2 : 0), 'VO-17': (g, p) => (g.P(p).hand.length <= 3 ? 3.2 : 2.5),
     'VO-18': (g, p) => (g.unitsOf(p).some(u => g.power(u) >= 3 && !g.colonies[u.col].units[1 - p].length) ? 2 : 0), 'VO-19': (g, p) => 2.6 + Math.min(2, g.P(1 - p).hand.length) * 0.2 + (g.P(p).hand.length <= 3 ? 0.6 : 0),
     'VO-20': (g, p) => { const n = q => g.unitsOf(q).filter(u => C(u.id).sector === 'TEC').length; return n(1 - p) - n(p) >= 2 ? 4 : 0; },
     'GU-16': (g, p) => (g.P(p).f >= 4 && g.floor.some(f => C(f.id).cost <= g.P(p).f - 2) ? 2.6 : 0),
     // Ƒ gain: worth it when it pays back more than it costs and there's still something to spend it on
-    'GU-17': (g, p) => { const n = g.colonies.filter(c => c.units[p].length).length; return n >= 3 ? 3.4 : n === 2 && g.P(p).hand.length >= 2 ? 1.6 : 0; },
+    'GU-17': (g, p) => { const n = Math.min(2, g.colonies.filter(c => c.units[p].length).length); return n === 2 && g.P(p).hand.length >= 2 ? 1.6 : 0; },
     'GU-18': (g, p) => (g.colonies.some(c => g.sidePower(c, 1 - p) - g.sidePower(c, p) >= 4) ? 3 : 0),
-    'NE-11': (g, p) => (g.P(p).hand.some(h => ['NE-12', 'NE-15', 'NE-03', 'NE-05'].includes(h.id)) && g.P(p).f >= 4 ? 2.8 : 0), 'NE-12': () => 2, 'NE-13': (g, p) => (g.unitsOf(1 - p).length ? 2.5 : 0), 'NE-14': (g, p) => 1 + g.P(1 - p).hand.length * 0.3, 'NE-15': (g, p) => (g.P(p).f >= 6 ? 1.5 : 0),
-    'MR-19': () => 2, 'MR-20': () => 0, 'MR-21': () => 0.5, 'MR-22': () => 2.8, 'MR-23': () => 4, 'MR-24': () => 1.5, 'MR-25': () => 4,
+    'NE-11': (g, p) => (g.P(p).hand.some(h => ['NE-12', 'NE-15', 'NE-03', 'NE-05'].includes(h.id)) && g.P(p).f >= 5 ? 2.8 : 0), 'NE-12': () => 2, 'NE-13': (g, p) => (g.unitsOf(1 - p).length ? 2.5 : 0), 'NE-14': (g, p) => 1 + g.P(1 - p).hand.length * 0.3, 'NE-15': (g, p) => (g.P(p).f >= 6 ? 2 : 0),
+    'MR-19': () => 2, 'MR-20': () => 0, 'MR-21': () => 0.5, 'MR-22': () => 3.3, 'MR-23': () => 4, 'MR-24': () => 1.5, 'MR-25': () => 4,
     'MR-26': () => 0, 'MR-27': (g, p) => (g.colonies.some(c => c.units[1 - p].length - c.units[p].length >= 2) ? 6 : 0)
   };
   function scoreCard(g, p, card, src) {

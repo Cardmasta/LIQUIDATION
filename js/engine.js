@@ -371,7 +371,7 @@
         }
         if (killer.id === 'MR-05') { await this.draw(kp, 1); this.log('Salvage Pilot: draw.'); }
         if (killer.id === 'MR-09' && card.cost >= 4) this.gainF(kp, 3, 'Bounty Hunter');
-        if (killer.id === 'MR-14') { await this.draw(kp, 1); this.gainF(kp, 2, 'Ghost of Deck Zero'); }
+        if (killer.id === 'MR-14') await this.draw(kp, 1);
       }
       this.emit();
     }
@@ -943,8 +943,8 @@
         }
       }
     },
-    'CO-15': { fx: (g, p) => g.gainSolv(p, 4, 'Reinsurance') },
-    'CO-16': Object.assign(colTgt(() => 'Blockade which Colony?', 'blockade'), { fx: (g, p, t) => { g.colonies[t.col].blockade = p; g.log(`${g.colonies[t.col].name} is under Blockade.`, 'event'); } }),
+    'CO-15': { fx: async (g, p) => { g.gainSolv(p, 4, 'Reinsurance'); await g.draw(p, 1); } },
+    'CO-16': Object.assign(colTgt(() => 'Blockade which Colony?', 'blockade'), { fx: (g, p, t) => { const c = g.colonies[t.col]; c.blockade = p; c.streak[1 - p] = 0; g.log(`${c.name} is under Blockade. ${g.nameOf(1 - p)}'s conquest streak there resets.`, 'event'); } }),
     'CO-17': Object.assign(colTgt(() => 'Emergency Powers: which Colony?', 'protect'), { fx: (g, p, t) => { g.colonies[t.col].noDamage = true; g.log(`Emergency Powers at ${g.colonies[t.col].name}.`, 'event'); } }),
     'CO-18': Object.assign(colTgt(() => 'Zoning Law: which Colony?', 'zoning'), {
       fx: async (g, p, t) => {
@@ -970,7 +970,7 @@
       }
     },
     'SY-12': Object.assign(secTgt(() => 'Insider Dump: lower which sector?', 'lower'), {
-      fx: (g, p, t) => { g.shiftSector(t.sector, -1, 'Insider Dump'); if (g.P(p).positions.some(x => x.sector === t.sector && x.dir === 'S')) g.gainF(p, 2, 'Insider Dump'); }
+      fx: (g, p, t) => { g.shiftSector(t.sector, -1, 'Insider Dump'); if (g.P(p).positions.some(x => x.sector === t.sector && x.dir === 'S')) g.gainF(p, 2, 'Insider Dump'); return g.draw(p, 1); }
     }),
     'SY-13': {
       fx: async (g, p) => {
@@ -989,7 +989,7 @@
       }
     }),
     'SY-15': Object.assign(secTgt(() => 'Pump and Dump: which sector?', 'raise'), {
-      fx: (g, p, t) => { g.shiftSector(t.sector, 2, 'Pump'); g.pendingDrops.push({ sector: t.sector, delta: -3, turn: g.turn }); }
+      fx: (g, p, t) => { g.shiftSector(t.sector, 2, 'Pump'); g.pendingDrops.push({ sector: t.sector, delta: -2, turn: g.turn }); }
     }),
     'SY-16': Object.assign(unitTgt((g, p) => anyUnit(g, p, u => g.sectorMod(C(u.id).sector) <= -1), () => 'Margin Call: destroy a unit whose sector is −1 or lower.', 'kill'), {
       fx: async (g, p, t) => g.destroy(t.unit, 'Margin Call')
@@ -1004,11 +1004,11 @@
       }
     }),
     'SY-19': {
-      can: (g, p, base) => g.unitsOf(1 - p).some(u => g.targetable(u, p, true) && g.P(p).f >= (base || 2) + C(u.id).cost),
+      can: (g, p, base) => g.unitsOf(1 - p).some(u => g.targetable(u, p, true) && g.P(p).f >= (base || 3) + C(u.id).cost),
       tgt: async (g, p, card) => {
         const base = g.cost(p, card, 'hand');
         const f = enemyUnit(g, p, x => g.P(p).f >= base + C(x.id).cost);
-        const u = await g.pickUnit(p, f, 'Hostile Takeover: take which enemy unit? (its cost +2)', true, { why: 'steal' });
+        const u = await g.pickUnit(p, f, 'Hostile Takeover: take which enemy unit? (its cost +3)', true, { why: 'steal' });
         return u && f(u) ? { unit: u } : null;
       },
       fx: async (g, p, t) => {
@@ -1066,13 +1066,13 @@
         g.log(`VP of Acquisitions takes ${C(u.id).name} until Closing Bell.`, 'event');
       }
     },
-    'GU-16': { fx: (g, p) => { const me = g.P(p); me.hireLimit += 1; me.hireDiscount += 1; g.log('Bulk Order: +1 Hire this round, Hires cost 1 less.'); } },
-    'GU-17': { fx: (g, p) => g.gainF(p, g.colonies.filter(c => c.units[p].length).length, 'Supply Chain') },
-    'GU-18': Object.assign(colTgt(() => 'Work Stoppage: Dunce all units in which Colony?', 'stoppage'), {
-      fx: (g, p, t) => { const c = g.colonies[t.col]; c.units[0].concat(c.units[1]).forEach(u => g.dunce(u)); g.log(`Work Stoppage at ${c.name}.`, 'event'); }
+    'GU-16': { fx: (g, p) => { const me = g.P(p); me.hireLimit += 1; g.log('Bulk Order: +1 Hire this round.'); } },
+    'GU-17': { fx: (g, p) => g.gainF(p, Math.min(2, g.colonies.filter(c => c.units[p].length).length), 'Supply Chain') },
+    'GU-18': Object.assign(colTgt(() => 'Work Stoppage: Dunce all enemy units in which Colony?', 'stoppage'), {
+      fx: (g, p, t) => { const c = g.colonies[t.col]; c.units[1 - p].forEach(u => g.dunce(u)); g.log(`Work Stoppage at ${c.name}.`, 'event'); }
     }),
-    'NE-03': { onPlay: async (g, p) => { const r = await g.wager(p, 2, 'Floor Croupier'); if (r && r.win) g.gainF(p, r.half ? 2 : 4, 'Croupier pays out'); } },
-    'NE-05': { onPlay: async (g, p, self) => { const r = await g.wager(p, 2, 'Pit Boss'); if (!r) return; if (r.win) await g.draw(p, r.half ? 1 : 2); else g.dunce(self); } },
+    'NE-03': { onPlay: async (g, p) => { const r = await g.wager(p, 2, 'Floor Croupier'); if (!r) return; if (r.win) g.gainF(p, r.half ? 2 : 4, 'Croupier pays out'); else if (!r.half) { g.P(p).f += 1; g.log('Floor Croupier: 1 Ƒ of the stake comes back.'); } } },
+    'NE-05': { onPlay: async (g, p, self) => { const r = await g.wager(p, 2, 'Pit Boss'); if (!r) return; if (r.win) await g.draw(p, r.half ? 1 : 2); } },
     'NE-11': { fx: (g, p) => { g.P(p).loaded = true; } },
     'NE-12': { can: (g, p, cost) => g.freeWagers || g.P(p).f >= cost + 2, fx: async (g, p) => { const r = await g.wager(p, 2, 'Double or Nothing'); if (r && r.win) g.gainF(p, r.half ? 2 : 5, 'Double or Nothing'); } },
     'NE-13': Object.assign(unitTgt(anyUnit, () => 'Hush Money: Dunce which unit?', 'harm'), { fx: (g, p, t) => { if (g.dunce(t.unit)) g.log(`${C(t.unit.id).name} is Dunced.`, 'event'); else g.log('It can\'t be Dunced.'); } }),
@@ -1089,15 +1089,14 @@
       fx: async (g, p) => {
         const stake = g.P(p).f; const r = await g.wager(p, stake, 'All In'); if (!r) return;
         if (r.win) { g.gainF(p, r.half ? stake : stake * 2, 'All In'); await g.draw(p, 2); }
-        else { const u = await g.pickUnit(p, x => x.owner === p, 'All In lost: Dunce one of your units.', false, { why: 'sacrifice' }); if (u) g.dunce(u); }
       }
     },
     'MR-02': { onPlay: (g, p, self) => { g.colonies[self.col].units[p].forEach(u => (u.damage = 0)); g.log('Mercenary Medic patches up the squad.'); } },
     'MR-12': { onPlay: async (g, p) => { const t = await g.pickSectorDir(p, 'Stock Analyst: move which sector?', false); if (t && L.SECTORS.includes(t.sector)) g.shiftSector(t.sector, t.d === -1 ? -1 : 1, 'Stock Analyst'); } },
     'MR-19': { fx: (g, p) => g.draw(p, 1) },
-    'MR-20': Object.assign(unitTgt(friendly, () => 'Emergency Extraction: Recall which of your units?', 'save'), { fx: (g, p, t) => { g.recall(t.unit); g.gainF(p, 1, 'Extraction'); } }),
+    'MR-20': Object.assign(unitTgt(friendly, () => 'Emergency Extraction: Recall which of your units?', 'save'), { fx: (g, p, t) => { g.recall(t.unit); } }),
     'MR-21': { fx: (g, p) => { g.P(p).smoke = true; g.log('Smoke Screen: your units can\'t be targeted by enemy Contracts.', 'event'); } },
-    'MR-22': Object.assign(unitTgt(anyUnit, () => 'Sabotage: Dunce + 1 damage to which unit?', 'harm'), { fx: (g, p, t) => { g.dunce(t.unit); g.damage(t.unit, 1, null); g.log(`${C(t.unit.id).name} is sabotaged.`, 'event'); } }),
+    'MR-22': Object.assign(unitTgt(anyUnit, () => 'Sabotage: Dunce + 2 damage to which unit?', 'harm'), { fx: (g, p, t) => { g.dunce(t.unit); g.damage(t.unit, 2, null); g.log(`${C(t.unit.id).name} is sabotaged.`, 'event'); } }),
     'MR-23': Object.assign(unitTgt((g, p) => anyUnit(g, p, u => C(u.id).cost <= 3), () => 'Contract Kill: destroy a unit with cost 3 or less.', 'kill'), { fx: (g, p, t) => g.destroy(t.unit, 'Contract Kill') }),
     'MR-24': {
       tgt: async (g, p) => { const t = await g.pickSectorDir(p, 'Market Rumor: move which sector?', true); return t && L.SECTORS.includes(t.sector) ? t : null; },
