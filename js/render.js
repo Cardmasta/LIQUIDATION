@@ -165,7 +165,7 @@
  <div class="c-art">${L.artHTML(card)}${tick}<span class="slot${L.ART[card.id] ? ' has' : ''}">art · 4:3</span></div>
  <div class="c-type"><span>${typeL}</span><span>${fac.name.slice(0, 3)} ${rar === 'T' ? '<span class="rar">♛ TITLE</span>' : `<span class="rar">◆${rar}</span>`}</span></div>
  <div class="c-text">${L.fmtText(card.text)}</div>
- <div class="c-foot"><span>LQ·${card.id}${card.starter ? ' ★' : ''}</span><span class="c-stats">${stats}</span></div>
+ <div class="c-foot"><span>LQ·${card.id}</span><span class="c-stats">${stats}</span></div>
 </div>${o.extra || ''}</div>`;
   };
 

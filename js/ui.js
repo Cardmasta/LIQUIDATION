@@ -9,7 +9,7 @@
   const ui = L.ui = {
     g: null, me: 0, pending: null, mode: null, inspectId: 'NE-08', actionResolve: null, play: 'ai',
     setup: { facs: ['SY', 'VO'], level: 'medium', name: '', code: '' },
-    gal: { fac: 'ALL', type: 'ALL', rar: 'ALL', q: '', starter: false, foil: false }, lobby: null
+    gal: { fac: 'ALL', type: 'ALL', rar: 'ALL', q: '', foil: false }, lobby: null
   };
   try { const s = JSON.parse(localStorage.getItem('liquidation-setup') || 'null'); if (s) { Object.assign(ui.setup, s, { code: '' }); delete ui.setup.title; } } catch (e) { }
   const saveSetup = () => { try { localStorage.setItem('liquidation-setup', JSON.stringify(ui.setup)); } catch (e) { } };
@@ -481,7 +481,7 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
   /* ---------------- gallery ---------------- */
   function renderGallery() {
     const s = ui.gal, q = s.q.trim().toLowerCase();
-    const list = L.CARD_LIST.filter(c => (s.fac === 'ALL' || c.faction === s.fac) && (s.type === 'ALL' || c.type === s.type) && (s.rar === 'ALL' || c.rarity === s.rar) && (!s.starter || c.starter)
+    const list = L.CARD_LIST.filter(c => (s.fac === 'ALL' || c.faction === s.fac) && (s.type === 'ALL' || c.type === s.type) && (s.rar === 'ALL' || c.rarity === s.rar)
       && (!q || (c.name + ' ' + c.text + ' ' + c.id).toLowerCase().includes(q)));
     const chip = (key, val, label, color) => `<button class="chip${s[key] === val ? ' on' : ''}" data-gk="${key}" data-gv="${val}" ${color ? `style="--c:${color}"` : ''}>${label}</button>`;
     const sections = Object.keys(L.FACTIONS).map(f => {
@@ -497,12 +497,12 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
  <div class="chips">${chip('fac', 'ALL', 'All factions')}${Object.keys(L.FACTIONS).map(f => chip('fac', f, L.FACTIONS[f].name, L.FACTIONS[f].color)).join('')}</div>
  <div class="chips">${['ALL', 'Asset', 'Gear', 'Contract', 'Property', 'Title'].map(t => chip('type', t, t === 'ALL' ? 'All types' : t)).join('')}</div>
  <div class="chips">${['ALL', 'C', 'U', 'R', 'E', 'L'].map(r => chip('rar', r, r === 'ALL' ? 'All rarities' : { C: 'Common', U: 'Uncommon', R: 'Rare', E: 'Epic', L: 'Legendary' }[r])).join('')}</div>
- <div class="chips"><button class="chip${s.starter ? ' on' : ''}" data-gt="starter">★ Starter 30</button><button class="chip${s.foil ? ' on' : ''}" data-gt="foil">CRT foil</button></div>
+ <div class="chips"><button class="chip${s.foil ? ' on' : ''}" data-gt="foil">CRT foil</button></div>
 </div>
 <div class="grid">${sections || '<p class="note">No cards match.</p>'}
  <div class="g-sec" style="--c:var(--gold)">RARITY AS HARDWARE<span>Debt Collector shown in each frame: Common, Uncommon, Rare, Epic, Legendary, Phantom</span></div>${demo}
  <div class="g-sec" style="--c:var(--red-hi)">NEWS DECK<span>12 shared events, one flipped at every Opening Bell</span></div>
- <div class="news-grid" style="grid-column:1/-1;justify-self:stretch">${L.NEWS.map(n => `<div class="newscard"><h4>${esc(n.name)}${n.starter ? ' ★' : ''}</h4>${esc(n.text)}</div>`).join('')}</div>
+ <div class="news-grid" style="grid-column:1/-1;justify-self:stretch">${L.NEWS.map(n => `<div class="newscard"><h4>${esc(n.name)}</h4>${esc(n.text)}</div>`).join('')}</div>
  <div class="g-sec" style="--c:var(--gold)">COLONIES<span>19 worlds · 3 drawn at random each match · each has one upside and one downside for the units fighting there</span></div>
  <div class="col-grid">${L.COLONIES.map(n => L.colonyCardHTML(n)).join('')}</div>
 </div>

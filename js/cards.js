@@ -1,5 +1,5 @@
 /* LIQUIDATION — card data, transcribed from "LIQUIDATION: Flesh Market Card Game Rules v0.1"
- * Format: ID|Name|Type|Cost|Sector|P/G (or gear bonus)|Rarity|Rules text|* (starter set)
+ * Format: ID|Name|Type|Cost|Sector|P/G (or gear bonus)|Rarity|Rules text|
  * To add art: put a URL in LIQ_ART below, e.g. LIQ_ART['CO-01'] = 'art/CO-01.png'
  * Art window is 4:3. Recommended source: 96x72 pixel art, scaled with nearest-neighbor.
  */
@@ -29,12 +29,12 @@
   const RAW = `
 CO-01|Security Guard|Asset|2|Misc|1/4|C|Armor 1.|
 CO-02|Claims Processor|Asset|2|Insurance|1/3|C|On play: gain 2 Solvency.|
-CO-03|Contract Cleaner|Asset|2|Misc|2/2|C|On play: Audit.|*
+CO-03|Contract Cleaner|Asset|2|Misc|2/2|C|On play: Audit.|
 CO-04|Riot Drone|Asset|3|Tech|3/3|C|Enemy Mobile units can't enter this Colony.|
 CO-05|Fraud Investigator|Asset|3|Finance|2/3|U|On play: Audit. If it reveals a Contract, Dunce a target enemy unit.|
-CO-06|Insurance Adjuster|Asset|4|Insurance|2/5|U|When a friendly unit dies, gain 2 Solvency.|*
+CO-06|Insurance Adjuster|Asset|4|Insurance|2/5|U|When a friendly unit dies, gain 2 Solvency.|
 CO-07|Policy Underwriter|Asset|4|Insurance|2/4|U|Your other Insurance units have Armor 1.|
-CO-08|Compliance Officer|Asset|5|Misc|4/5|R|Enemy Contracts cost 1 more.|*
+CO-08|Compliance Officer|Asset|5|Misc|4/5|R|Enemy Contracts cost 1 more.|
 CO-09|Regulator|Asset|5|Finance|3/6|R|Enemy units with cost 5 or more enter play Dunced.|
 CO-10|Last-Resort Officer|Asset|5|Insurance|3/4|R|Once per match: when your Solvency would drop to 0, set it to 5 instead and destroy this.|
 CO-11|Warden of Axiom|Asset|6|Misc|4/8|E|Armor 2. The opponent can't conquer the Colony this unit is in.|
@@ -42,18 +42,18 @@ CO-12|Director of the FRS|Asset|7|Finance|5/6|L|Your Contracts cost 1 less. At C
 CO-13|Ballistic Plating|Gear (Implant)|2|-|+0/+2|C|Chrome.|
 CO-14|Badge of Office|Gear (Ring)|3|-|+1/+1|U|Armor 1.|
 CO-15|Reinsurance|Contract|2|-|-|C|Gain 4 Solvency.|
-CO-16|Blockade|Contract|3|-|-|U|Choose a Colony. Enemies can't enter or conquer it until your next Opening Bell.|*
+CO-16|Blockade|Contract|3|-|-|U|Choose a Colony. Enemies can't enter or conquer it until your next Opening Bell.|
 CO-17|Emergency Powers|Contract|3|-|-|U|Choose a Colony. No damage is dealt there at the next Closing Bell (Clash or Raid).|
 CO-18|Zoning Law|Contract|3|-|-|R|Choose a Colony. Until your next Opening Bell, each player may have at most 2 units there. Excess units return to hand (owner chooses).|
 CO-19|Insurance Tower|Property|4|Insurance|-|U|At Opening Bell, gain 2 Solvency.|
-CO-20|FRS Tax Booth|Property|4|Finance|-|R|Whenever your opponent gains Ƒ from a Dividend, you gain 1 Ƒ.|*
+CO-20|FRS Tax Booth|Property|4|Finance|-|R|Whenever your opponent gains Ƒ from a Dividend, you gain 1 Ƒ.|
 SY-01|Back-Alley Broker|Asset|1|Finance|2/1|C|Off the Books.|
 SY-02|Loan Shark|Asset|2|Finance|2/2|C|Embezzle 1.|
 SY-03|Street Enforcer|Asset|2|Misc|3/1|C|Overtime.|
-SY-04|Debt Collector|Asset|3|Finance|3/2|U|Repo.|*
+SY-04|Debt Collector|Asset|3|Finance|3/2|U|Repo.|
 SY-05|Insider Trader|Asset|3|Finance|2/2|U|Insider. Your Positions cost 0 Ƒ to open.|
 SY-06|Smuggler|Asset|3|Logistics|3/2|U|Mobile. Off the Books.|
-SY-07|Short Seller|Asset|4|Finance|3/2|R|On play: open a free Short on any sector.|*
+SY-07|Short Seller|Asset|4|Finance|3/2|R|On play: open a free Short on any sector.|
 SY-08|Cartel Lieutenant|Asset|4|Misc|4/3|U|Union.|
 SY-09|Hitman|Asset|5|Misc|6/2|R|On play: destroy target enemy unit with Grit 3 or less.|
 SY-10|Don of the Syndicate|Asset|7|Misc|6/6|L|Repo. Whenever a unit you control destroys an enemy unit, gain 2 Ƒ.|
@@ -61,69 +61,69 @@ SY-11|Brass Knuckles|Gear (Ring)|1|-|+1/+0|C|-|
 SY-12|Insider Dump|Contract|1|-|-|C|Lower a sector by 1. If you hold a Short on it, gain 2 Ƒ.|
 SY-13|Extortion|Contract|2|-|-|C|The opponent pays 2 Ƒ, or you Dunce a unit of your choice.|
 SY-14|Frame Job|Contract|2|-|-|U|Dunce a target enemy unit and Redeploy it to any Colony.|
-SY-15|Pump and Dump|Contract|2|-|-|U|Raise a sector by +2 now. At Closing Bell, lower it by -3.|*
-SY-16|Margin Call|Contract|3|-|-|U|Destroy a unit whose sector modifier is -1 or lower.|*
+SY-15|Pump and Dump|Contract|2|-|-|U|Raise a sector by +2 now. At Closing Bell, lower it by -3.|
+SY-16|Margin Call|Contract|3|-|-|U|Destroy a unit whose sector modifier is -1 or lower.|
 SY-17|Kneecapping|Contract|3|-|-|U|Deal 3 damage to a target unit.|
-SY-18|Short Squeeze|Contract|4|-|-|R|Raise a sector by +1. Every Short on it takes a Margin Call.|*
-SY-19|Hostile Takeover|Contract|2+|-|-|E|Pay the target's cost +2 more. Take permanent control of an enemy unit.|*
+SY-18|Short Squeeze|Contract|4|-|-|R|Raise a sector by +1. Every Short on it takes a Margin Call.|
+SY-19|Hostile Takeover|Contract|2+|-|-|E|Pay the target's cost +2 more. Take permanent control of an enemy unit.|
 SY-20|Chop Shop|Property|3|Manufacturing|-|U|When a unit you control destroys an enemy unit, gain 1 Ƒ.|
 VO-01|Scrap Drone|Asset|1|Tech|1/1|C|Swarm.|
-VO-02|Broker Drone|Asset|2|Finance|1/2|C|Dividend 1.|*
+VO-02|Broker Drone|Asset|2|Finance|1/2|C|Dividend 1.|
 VO-03|Repair Bot|Asset|2|Tech|1/3|C|Once per round, when you attach Gear, draw a card.|
 VO-04|Wire Rat|Asset|2|Tech|2/2|C|Off the Books.|
 VO-05|Black-Market Surgeon|Asset|3|Biotech|2/3|U|On play: attach a Chrome Gear from your hand for free.|
 VO-06|Hunter-Killer Drone|Asset|3|Tech|3/2|U|Swarm. Mobile.|
-VO-07|Biotech Harvester|Asset|4|Biotech|3/3|U|+1/+1 for each Gear attached to it.|*
+VO-07|Biotech Harvester|Asset|4|Biotech|3/3|U|+1/+1 for each Gear attached to it.|
 VO-08|Drone Wrangler|Asset|4|Tech|2/4|U|Your other Drones have +1/+0.|
-VO-09|Rogue Drone Swarm|Asset|5|Tech|4/3|R|Leverage.|*
+VO-09|Rogue Drone Swarm|Asset|5|Tech|4/3|R|Leverage.|
 VO-10|Prototype Mech|Asset|5|Tech|4/5|R|Can carry two Implants.|
 VO-11|Wormhole Pilot|Asset|6|Tech|4/4|E|Mobile. On play: Recall a target unit.|
 VO-12|AI Overseer|Asset|7|Tech|5/5|L|Swarm. Your Drones have Off the Books. Whenever a friendly Drone is destroyed, draw a card.|
 VO-13|Targeting Visor|Gear (Implant)|2|-|+1/+0|C|Chrome.|
-VO-14|Neural Chrome|Gear (Implant)|2|-|+1/+1|C|Chrome.|*
+VO-14|Neural Chrome|Gear (Implant)|2|-|+1/+1|C|Chrome.|
 VO-15|Reflex Booster|Gear (Implant)|2|-|-|U|Chrome. Overtime.|
 VO-16|Firmware Update|Contract|1|-|-|C|Target unit gets +2/+0 until end of round.|
-VO-17|Insider Tip|Contract|1|-|-|C|Insider. Draw a card.|*
+VO-17|Insider Tip|Contract|1|-|-|C|Insider. Draw a card.|
 VO-18|Overclock|Contract|2|-|-|U|Target unit gains Leverage until your next Opening Bell.|
 VO-19|Data Heist|Contract|2|-|-|U|Audit, then Insider, then draw a card.|
 VO-20|EMP Burst|Contract|3|-|-|R|Dunce all Tech units on the board, yours too.|
 GU-01|Freight Hand|Asset|1|Logistics|1/2|C|Mobile.|
 GU-02|Forklift Operator|Asset|2|Manufacturing|1/3|C|Union.|
-GU-03|New Anchor Dockworker|Asset|2|Logistics|2/1|C|Mobile.|*
+GU-03|New Anchor Dockworker|Asset|2|Logistics|2/1|C|Mobile.|
 GU-04|Ore Hauler|Asset|2|Energy|1/2|C|Dividend 1.|
-GU-05|Mining Rig Foreman|Asset|3|Energy|2/4|C|Dividend 1. +1 Power while Energy is +1 or higher.|*
+GU-05|Mining Rig Foreman|Asset|3|Energy|2/4|C|Dividend 1. +1 Power while Energy is +1 or higher.|
 GU-06|Dock Union Rep|Asset|3|Logistics|3/3|U|Union. Your Logistics units can't be Dunced.|
 GU-07|Warehouse Manager|Asset|3|Logistics|2/4|U|Your Properties cost 1 less.|
 GU-08|Cargo Pilot|Asset|4|Logistics|3/3|U|Mobile. On play: move up to 2 of your units to other Colonies for free.|
 GU-09|Energy Baron|Asset|5|Energy|4/4|R|Dividend 2. +1 Power while Energy is +1 or higher.|
-GU-10|VP of Acquisitions|Asset|6|Finance|5/5|E|On play: take control of the cheapest enemy unit until Closing Bell.|*
+GU-10|VP of Acquisitions|Asset|6|Finance|5/5|E|On play: take control of the cheapest enemy unit until Closing Bell.|
 GU-11|Merchant Prince|Asset|6|Finance|4/5|E|Dividend 2. When you hire from the Floor, gain 2 Ƒ.|
 GU-12|Guildmaster|Asset|7|Misc|5/7|L|Dividend 3. All your units have Mobile.|
 GU-13|Union Card|Gear (Ring)|1|-|-|C|Union.|
 GU-14|Power Loader|Gear (Vehicle)|2|-|+2/+1|C|-|
-GU-15|Armored Hauler|Gear (Vehicle)|3|-|+0/+3|U|Mobile.|*
+GU-15|Armored Hauler|Gear (Vehicle)|3|-|+0/+3|U|Mobile.|
 GU-16|Bulk Order|Contract|2|-|-|U|You may hire 1 extra card from the Floor this round, and it costs 1 less.|
 GU-17|Supply Chain|Contract|3|-|-|U|Gain 1 Ƒ for each Colony where you have a unit.|
 GU-18|Work Stoppage|Contract|3|-|-|R|Dunce all units in a chosen Colony, yours too.|
-GU-19|Capsule Hotel|Property|4|Housing|-|C|Dividend 2.|*
+GU-19|Capsule Hotel|Property|4|Housing|-|C|Dividend 2.|
 GU-20|Refinery|Property|4|Energy|-|U|Dividend 1, plus 1 more while Energy is positive.|
-NE-01|Unpaid Intern|Asset|1|Misc|1/1|C|When this dies, draw a card.|*
+NE-01|Unpaid Intern|Asset|1|Misc|1/1|C|When this dies, draw a card.|
 NE-02|Temp Worker|Asset|1|Misc|2/1|C|Destroyed at your next Opening Bell.|
-NE-03|Floor Croupier|Asset|3|Casino|2/3|U|On play: Wager 2. Heads: gain 4 Ƒ. Tails: lose the 2.|*
+NE-03|Floor Croupier|Asset|3|Casino|2/3|U|On play: Wager 2. Heads: gain 4 Ƒ. Tails: lose the 2.|
 NE-04|Contract Soldier|Asset|3|Misc|4/2|C|At your Opening Bell, pay 1 Ƒ or destroy this.|
 NE-05|Pit Boss|Asset|4|Casino|3/4|U|On play: Wager 2 (coin flip). Win: draw 2 cards. Lose: Dunce this unit.|
 NE-06|High Roller|Asset|5|Casino|4/4|R|Whenever you win a Wager, this gets +1/+1 permanently.|
 NE-07|The House|Asset|7|Casino|4/8|L|Whenever any player loses a Wager, you gain half the stake (rounded up) as Ƒ.|
-NE-08|The Chairman|Asset|8|Misc|6/7|L|Dividend 2. At Opening Bell, choose which sector the News card hits.|*
-NE-09|Gold Rolex Knockoff|Gear (Watch)|1|-|-|C|Attached unit gains Dividend 1.|*
-NE-10|Lucky Chip Ring|Gear (Ring)|2|-|-|U|Once per round, reroll a Wager.|*
+NE-08|The Chairman|Asset|8|Misc|6/7|L|Dividend 2. At Opening Bell, choose which sector the News card hits.|
+NE-09|Gold Rolex Knockoff|Gear (Watch)|1|-|-|C|Attached unit gains Dividend 1.|
+NE-10|Lucky Chip Ring|Gear (Ring)|2|-|-|U|Once per round, reroll a Wager.|
 NE-11|Loaded Dice|Contract|1|-|-|U|Your next Wager this round succeeds.|
 NE-12|Double or Nothing|Contract|2|-|-|C|Wager 2 (coin flip). Win: gain 5 Ƒ. Lose: nothing.|
-NE-13|Hush Money|Contract|2|-|-|C|Dunce a target unit.|*
-NE-14|Audit|Contract|2|-|-|C|Reveal your opponent's hand. Gain 1 Ƒ for each Contract in it.|*
+NE-13|Hush Money|Contract|2|-|-|C|Dunce a target unit.|
+NE-14|Audit|Contract|2|-|-|C|Reveal your opponent's hand. Gain 1 Ƒ for each Contract in it.|
 NE-15|All In|Contract|3|-|-|E|Wager all your remaining Ƒ (min 3). Win: double it and draw 2 cards. Lose: Dunce one of your units.|
-NE-16|Slot Machine Bank|Property|3|Casino|-|U|Each player may Wager 1 at Opening Bell. On a 6, the bettor gains 6 Ƒ. Otherwise you gain the 1 Ƒ.|*
-NE-17|The Seat|Title|0|-|-|T|Only one copy is active server-wide. Floor Priority: each round, your opponent can't Hire until you have Hired or passed.|*
+NE-16|Slot Machine Bank|Property|3|Casino|-|U|Each player may Wager 1 at Opening Bell. On a 6, the bettor gains 6 Ƒ. Otherwise you gain the 1 Ƒ.|
+NE-17|The Seat|Title|0|-|-|T|Only one copy is active server-wide. Floor Priority: each round, your opponent can't Hire until you have Hired or passed.|
 NE-18|Market Maker|Title|0|-|-|T|You may hold 3 open Positions, and Positions cost 0 Ƒ to open. Your Positions pay +2 Ƒ when you close them.|
 NE-19|Shareholder|Title|0|-|-|T|At Opening Bell, gain 1 Ƒ if you have 2 or more units in play.|
 NE-20|Lobbyist|Title|0|-|-|T|Once per round at Opening Bell, discard the flipped News card and flip a new one.|
@@ -178,7 +178,7 @@ MR-30|Safehouse|Property|3|Misc|-|R|Your units in Colonies with no enemy units h
   L.CARDS = {};
   L.CARD_LIST = [];
   RAW.trim().split('\n').forEach(line => {
-    const [id, name, typeRaw, cost, sectorRaw, pg, rarity, text, star] = line.split('|');
+    const [id, name, typeRaw, cost, sectorRaw, pg, rarity, text] = line.split('|');
     const fac = id.slice(0, 2);
     const slotM = typeRaw.match(/Gear \((\w+)\)/);
     const type = slotM ? 'Gear' : typeRaw;
@@ -188,7 +188,7 @@ MR-30|Safehouse|Property|3|Misc|-|R|Your units in Colonies with no enemy units h
       cost: parseInt(cost, 10), costX: cost.includes('+'),
       sector: sec[0], tick: sec[1], sectorName: sectorRaw === '-' ? null : (sectorRaw === 'Misc' ? 'Casino' : sectorRaw),
       p: 0, g: 0, gp: 0, gg: 0,
-      rarity, text: text === '-' ? '' : text, starter: star === '*',
+      rarity, text: text === '-' ? '' : text,
       faction: fac
     };
     if (type === 'Asset') { const [p, g] = pg.split('/'); c.p = +p; c.g = +g; }
@@ -201,9 +201,9 @@ MR-30|Safehouse|Property|3|Misc|-|R|Your units in Colonies with no enemy units h
 
   // News deck: 12 shared events. shifts are applied in order.
   L.NEWS = [
-    { id: 'N01', name: 'Dock Strike', starter: true, shifts: [['LOG', -2]], special: 'noMobile', text: 'Logistics -2. Mobile units lose Mobile this round.' },
-    { id: 'N02', name: 'Quarterly Earnings Beat', starter: true, shifts: [['FIN', 2], ['INS', -1]], text: 'Finance +2, Insurance -1.' },
-    { id: 'N03', name: 'Casino Raid', starter: true, shifts: [['CAS', -3]], special: 'freeWagers', text: 'Casino -3. All Wagers this round are free, with half the payout.' },
+    { id: 'N01', name: 'Dock Strike', shifts: [['LOG', -2]], special: 'noMobile', text: 'Logistics -2. Mobile units lose Mobile this round.' },
+    { id: 'N02', name: 'Quarterly Earnings Beat', shifts: [['FIN', 2], ['INS', -1]], text: 'Finance +2, Insurance -1.' },
+    { id: 'N03', name: 'Casino Raid', shifts: [['CAS', -3]], special: 'freeWagers', text: 'Casino -3. All Wagers this round are free, with half the payout.' },
     { id: 'N04', name: 'Merger Mania', shifts: [['FIN', 2]], text: 'Finance +2.' },
     { id: 'N05', name: 'Plague Outbreak', shifts: [['BIO', 2], ['LOG', -1]], text: 'Biotech +2, Logistics -1.' },
     { id: 'N06', name: 'Power Grid Failure', shifts: [['NRG', -2], ['TEC', -1]], text: 'Energy -2, Tech -1.' },
