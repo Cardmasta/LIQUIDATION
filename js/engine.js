@@ -412,10 +412,12 @@
       const me = this.P(p);
       const free = this.freeWagers;
       if (!free) { if (me.f < stake) { this.log(`${label}: can't afford Wager ${stake}.`); return null; } me.f -= stake; }
-      let win;
-      if (me.loaded) { me.loaded = false; win = true; this.log('Loaded Dice: the Wager succeeds.', 'event'); }
+      let win, loaded = false, reroll = false;
+      if (me.loaded) { me.loaded = false; win = true; loaded = true; this.log('Loaded Dice: the Wager succeeds.', 'event'); }
       else win = this.rand() < 0.5;
-      if (!win && this.hasGearOnBoard(p, 'NE-10') && !me.rerollUsed) { me.rerollUsed = true; win = this.rand() < 0.5; this.log('Lucky Chip Ring: reroll.', 'event'); }
+      if (!win && this.hasGearOnBoard(p, 'NE-10') && !me.rerollUsed) { me.rerollUsed = true; reroll = true; win = this.rand() < 0.5; this.log('Lucky Chip Ring: reroll.', 'event'); }
+      // both players see the flip (online too: each browser runs the same engine); display only, the result is already set
+      await this.anim({ type: 'wager', p, stake, label, free: !!free, loaded, reroll, win });
       this.log(`🎲 ${me.name} Wagers ${stake}${free ? ' (free)' : ''} on ${label}: ${win ? 'WIN' : 'LOSE'}.`, win ? 'gain' : 'hurt');
       if (win) this.unitsOf(p).filter(u => u.id === 'NE-06').forEach(u => { u.permP++; u.permG++; this.log('High Roller grows +1/+1.'); });
       else [0, 1].forEach(q => { const h = this.has(q, 'NE-07'); if (h) this.gainF(q, h * Math.ceil(stake / 2), 'The House'); });

@@ -331,6 +331,44 @@
 <h1 class="coin-res" style="animation-delay:${dur}ms">${win === 0 ? 'HEADS' : 'TAILS'}<br><small>${L.esc(who(win))} ${win === L.ui.me ? 'go' : 'goes'} first</small></h1>`, 2200 + 2000);
   }
 
+  /* Wager: a small coin pop-up over the play area, seen by both players. Heads = the Wager wins. The result is
+   * already decided by the engine; this only shows it. Lucky Chip Ring shows the losing flip, then the reroll. */
+  function wagerFlip(e, g) {
+    return new Promise(res => {
+      const who = e.p === L.ui.me ? 'You' : g.nameOf(e.p);
+      const area = $('.cols'), r = area ? area.getBoundingClientRect() : null;
+      const o = document.createElement('div');
+      o.className = 'fx-wager'; o.setAttribute('role', 'status');
+      if (r && r.width && r.bottom > 0 && r.top < innerHeight) { o.style.left = (r.left + r.width / 2) + 'px'; o.style.top = ((Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2) + 'px'; }
+      const odds = e.loaded ? 'Loaded Dice: Heads is certain' : 'Odds 50% Heads · 50% Tails';
+      o.innerHTML = `<p class="wg-h">🎲 ${L.esc(who)} ${e.p === L.ui.me ? 'Wager' : 'Wagers'} ${e.stake} Ƒ${e.free ? ' (free)' : ''} · ${L.esc(e.label)}</p>
+<p class="wg-odds">${odds}</p><div class="wg-stage"></div><p class="wg-res"></p>`;
+      document.body.appendChild(o);
+      const stage = o.querySelector('.wg-stage'), resEl = o.querySelector('.wg-res');
+      const dur = reduce ? 150 : Math.max(500, 1300 * speed);
+      const flip = heads => new Promise(done => {
+        const end = 5 * 360 + (heads ? 0 : 180);
+        stage.innerHTML = `<div class="coin" style="--end:${end}deg;animation-duration:${dur}ms"><div class="face h"><b>H</b></div><div class="face t"><b>T</b></div></div>`;
+        sfx('coin'); setTimeout(() => { sfx('coinland'); done(); }, dur);
+      });
+      let closed = false;
+      const close = () => { if (closed) return; closed = true; o.classList.add('out'); setTimeout(() => { o.remove(); res(); }, reduce ? 50 : 300); };
+      o.addEventListener('click', close);
+      (async () => {
+        if (e.reroll) {
+          await flip(false); if (closed) return;
+          resEl.className = 'wg-res lose'; resEl.textContent = 'TAILS · Lucky Chip Ring rerolls';
+          await new Promise(r => setTimeout(r, reduce ? 200 : Math.max(400, 800 * speed))); if (closed) return;
+          resEl.textContent = '';
+        }
+        await flip(e.win); if (closed) return;
+        resEl.className = 'wg-res ' + (e.win ? 'win' : 'lose');
+        resEl.textContent = e.win ? 'HEADS · WIN' : 'TAILS · LOSE';
+        setTimeout(close, reduce ? 500 : Math.max(700, 1100 * speed));
+      })();
+    });
+  }
+
   /* Sector Index sound: News and market moves tick inside their animation; card effects (Market Rumor, Pump,
    * Stock Analyst...) change a sector with no animation, so the board render calls sectorCheck to tick for those. */
   const sect = { g: null, seen: {} };
@@ -360,6 +398,7 @@
       case 'title':
         return overlay('fx-title', '<h1>LIQUIDATION</h1><p>FLESH MARKET · DECK 4 · THE FLOOR</p>', 2200);
       case 'coin': return coinFlip(e, g);
+      case 'wager': return wagerFlip(e, g);
       case 'title-picked': {
         if (L.ui.renderTitleScreen) L.ui.renderTitleScreen();
         sfx('slap');

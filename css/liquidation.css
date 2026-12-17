@@ -522,3 +522,26 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card.r-T::before { content: '♛'; position: absolute; left: 50%; top: -.05em; transform: translateX(-50%); font-size: .9em; line-height: 1; color: #1b2a4a; background: #e6ecf1; padding: 0 .3em; border-radius: .3em; z-index: 2; pointer-events: none; }
 .card.r-T .in { border: .1em double #1b2a4a; outline: .06em solid #cfe3ff; outline-offset: -.22em; }
 .card.r-T .c-type .rar { color: #cfe3ff; letter-spacing: .05em; }
+
+/* Wager coin pop-up (fx.js wagerFlip): small, fixed over the play area, both players see it */
+.fx-wager { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 85; width: min(340px, 86vw); padding: 14px 16px 16px; text-align: center; cursor: pointer;
+  background: #0d0a05f2; border: 2px solid var(--gold-d); box-shadow: 0 0 0 4px #000, 0 12px 40px #000c, 0 0 30px #e8b64a33; animation: wgin .25s ease both; }
+.fx-wager.out { animation: wgout .3s ease both; }
+.fx-wager p { margin: 0; }
+.fx-wager .wg-h { font: 15px 'Silkscreen', monospace; color: var(--gold); line-height: 1.25; }
+.fx-wager .wg-odds { font: 18px 'VT323', monospace; color: var(--dim); letter-spacing: 1px; margin-top: 4px; }
+.fx-wager .wg-stage { perspective: 600px; height: 118px; display: grid; place-items: center; }
+.fx-wager .coin { width: 78px; animation-name: wagerflip; }
+.fx-wager .coin .face { border-width: 4px; }
+.fx-wager .coin .face b { font: 40px/.9 'Silkscreen', monospace; }
+.fx-wager .wg-res { min-height: 1.2em; font: 22px 'Silkscreen', monospace; animation: coinres .3s ease both; }
+.fx-wager .wg-res.win { color: var(--gold); }
+.fx-wager .wg-res.lose { color: var(--red-hi); }
+@keyframes wagerflip {
+  0% { transform: translateY(18px) rotateX(0deg) scale(.85); }
+  45% { transform: translateY(-34px) rotateX(calc(var(--end) * .55)) scale(1.1); }
+  100% { transform: translateY(0) rotateX(var(--end)) scale(1); }
+}
+@keyframes wgin { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes wgout { to { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
+@media (prefers-reduced-motion: reduce) { .fx-wager .coin { animation: none; } }
