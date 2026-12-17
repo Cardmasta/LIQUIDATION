@@ -5,6 +5,8 @@
   const $ = s => document.querySelector(s);
   const esc = L.esc, sign = L.sign;
   const MAIN_FACS = ['CO', 'SY', 'VO', 'GU'];
+  const FAC_ART = { CO: 'CO-12', SY: 'SY-10', VO: 'VO-12', GU: 'GU-12' }; // each faction's Legendary, shown on its picker tile
+  const HERO_CARDS = ['SY-10', 'NE-08', 'VO-12'];
   const LEVELS = { easy: ['Easy', 'Plays loose and passes a lot.'], medium: ['Medium', 'Solid, greedy play.'], hard: ['Hard', 'Simulates every move before it commits.'] };
   const ui = L.ui = {
     g: null, me: 0, pending: null, mode: null, actionResolve: null, play: 'ai',
@@ -44,11 +46,12 @@
 ${saved ? `<div class="go"><button class="btn bet" id="b-resume">Resume match ${esc(saved.code)}</button><button class="btn red" id="b-forget">Forget it</button></div>` : ''}`;
     }
     $('#setup').innerHTML = `<div class="setup-box">
-<h2>LIQUIDATION</h2>
-<p>A Flesh Market card battle. Conquer 2 of 3 Colonies or drive the other side's Solvency from 30 to 0.</p>
+<div class="hero"><div><h2>LIQUIDATION</h2>
+<p>A Flesh Market card battle. Conquer 2 of 3 Colonies or drive the other side's Solvency from 30 to 0.</p></div>
+<div class="fan" aria-hidden="true">${HERO_CARDS.map(id => L.cardHTML(C(id))).join('')}</div></div>
 <div class="modes"><button class="mode${!online ? ' on' : ''}" data-mode="ai"><b>Vs The Algorithm</b>Single player against the AI</button><button class="mode${online ? ' on' : ''}" data-mode="online"><b>Online</b>Two players, two devices</button></div>
 <h3>1 · Pick 2 factions for your Portfolio (+ Neutral) <span class="cnt">${s.facs.length}/2 picked</span></h3>
-<div class="fac-pick">${MAIN_FACS.map(f => { const F = L.FACTIONS[f]; return `<button class="fac${s.facs.includes(f) ? ' on' : ''}" style="--c:${F.color}" data-fac="${f}" aria-pressed="${s.facs.includes(f)}"><b>${F.name}</b>${F.style}${s.facs.includes(f) ? '<span class="picked">✓ Picked</span>' : ''}</button>`; }).join('')}</div>
+<div class="fac-pick">${MAIN_FACS.map(f => { const F = L.FACTIONS[f]; return `<button class="fac${s.facs.includes(f) ? ' on' : ''}" style="--c:${F.color}" data-fac="${f}" aria-pressed="${s.facs.includes(f)}"><span class="fa" aria-hidden="true">${L.artHTML(C(FAC_ART[f]))}</span><b>${F.name}</b><span class="fs">${F.style}</span>${s.facs.includes(f) ? '<span class="picked">✓ Picked</span>' : ''}</button>`; }).join('')}</div>
 ${online ? '<h3>2 · Play online</h3>' + onlineBox : `<h3>2 · Difficulty</h3><div class="chips lvl">${Object.keys(LEVELS).map(l => `<button class="chip${s.level === l ? ' on' : ''}" data-level="${l}" title="${LEVELS[l][1]}">${LEVELS[l][0]}</button>`).join('')}<span class="note">${(LEVELS[s.level] || LEVELS.medium)[1]}</span></div>
 <div class="go"><button class="btn cta" id="b-start">Open the market</button><span class="note">The Algorithm picks 2 random factions. A 40-card Portfolio is built for each side.</span></div>`}
 <details class="howto"${ui.howOpen ? ' open' : ''}><summary>How to play</summary>
@@ -375,6 +378,8 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
   }
   const facTags = p => p.factions.map(f => `<span class="tagx" style="color:${L.FACTIONS[f].color};border-color:${L.FACTIONS[f].color}">${L.FACTIONS[f].name}</span>`).join('');
 
+  const colArtCache = {};
+  const colArt = name => colArtCache[name] || (colArtCache[name] = L.colonyArt(name));
   function phaseText(g) {
     const me = ui.me;
     if (g.winner != null) return 'MATCH OVER';
@@ -410,7 +415,7 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
       if (c.noDamage) flags.push('<span class="flag">EMERGENCY POWERS</span>');
       const st = q => c.streak[q] ? ` ${'●'.repeat(c.streak[q])}` : '';
       return `<div class="col${pickC ? ' pick' : ''}" data-k="${c.k}">
-<h3><button class="colname" data-colinfo="${c.k}" title="See ${esc(c.name)}'s effects">${esc(c.name)} <i>ⓘ</i></button><span>${c.units[opI].length}/${g.capOf(c)} · ${c.units[meI].length}/${g.capOf(c)}</span></h3>
+<h3><span class="cb" aria-hidden="true">${colArt(c.name)}</span><button class="colname" data-colinfo="${c.k}" title="See ${esc(c.name)}'s effects">${esc(c.name)} <i>ⓘ</i></button><span>${c.units[opI].length}/${g.capOf(c)} · ${c.units[meI].length}/${g.capOf(c)}</span></h3>
 <div class="ctrl" title="Control marker: ${L.CONQUER_PCT}% at two Closing Bells in a row conquers"><i style="width:${pct}%"></i><em style="left:${100 - L.CONQUER_PCT}%"></em><em style="left:${L.CONQUER_PCT}%"></em></div>
 <div class="ctrl-l"><b>YOU ${pct}%${st(meI)}</b><b class="r">${st(opI)} ${100 - pct}% THEM</b></div>
 <div class="flags">${flags.join('')}</div>
