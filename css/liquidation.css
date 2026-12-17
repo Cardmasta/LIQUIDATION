@@ -567,7 +567,13 @@ body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:
 .port { margin-top: 10px; border: 1px dashed #1f6a3a; padding: 8px 10px; background: #020604; }
 .port-h { font: 12px 'Silkscreen', monospace; color: var(--gold); text-transform: uppercase; }
 .port-h span { font: 16px 'VT323', monospace; color: var(--dim); margin-left: 8px; text-transform: none; }
-.port-r { display: flex; gap: 8px; margin-top: 6px; overflow-x: auto; padding-bottom: 2px; }
+.port { padding: 0; }
+.port summary { list-style: none; cursor: pointer; padding: 7px 10px; display: flex; align-items: baseline; gap: 8px; }
+.port summary::-webkit-details-marker { display: none; }
+.port summary em { margin-left: auto; font: 12px 'Silkscreen', monospace; color: var(--term); font-style: normal; white-space: nowrap; }
+.port summary em::after { content: 'Show ▸'; } .port[open] summary em::after { content: 'Hide ▾'; }
+.port summary:hover em { color: var(--gold-hi); }
+.port-r { display: flex; gap: 8px; overflow-x: auto; padding: 0 10px 8px; }
 .port-r .card { --w: 72px; }
 .lvl { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
 .lv { text-align: left; background: #000; border: 2px solid #24342a; padding: 10px 12px; color: var(--dim); display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }

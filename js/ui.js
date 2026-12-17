@@ -27,7 +27,8 @@
     if (!facs.length) return '';
     const R = 'LER', ids = L.CARD_LIST.filter(c => facs.includes(c.faction) && R.includes(c.rarity) && c.rarity !== 'T')
       .sort((a, b) => R.indexOf(a.rarity) - R.indexOf(b.rarity)).slice(0, 7);
-    return `<div class="port"><div class="port-h">Your Portfolio preview <span>40 cards · ${facs.map(f => L.FACTIONS[f].name).join(' + ')} + Neutral · top cards shown</span></div><div class="port-r">${ids.map(c => L.cardHTML(c)).join('')}</div></div>`;
+    let open = false; try { open = localStorage.getItem('liquidation-port-open') === '1'; } catch (e) { }
+    return `<details class="port"${open ? ' open' : ''}><summary><span class="port-h">Your Portfolio preview <span>40 cards · ${facs.map(f => L.FACTIONS[f].name).join(' + ')} + Neutral · top cards</span></span><em></em></summary><div class="port-r">${ids.map(c => L.cardHTML(c)).join('')}</div></details>`;
   }
   const ui = L.ui = {
     g: null, me: 0, pending: null, mode: null, actionResolve: null, play: 'ai',
@@ -102,6 +103,8 @@ ${online ? '<h3>2 · Play online</h3>' + onlineBox : `<h3>2 · Difficulty</h3><d
     if (t.closest('#b-forget')) { L.Net.clearSaved(); renderSetup(); }
     if (t.closest('#b-leave')) { L.Net.leave(); ui.lobby = null; renderSetup(); }
   });
+  // remember whether the Portfolio preview was left open
+  document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.port')) { try { localStorage.setItem('liquidation-port-open', e.target.open ? '1' : '0'); } catch (x) { } } }, true);
   document.addEventListener('input', e => {
     if (e.target.id === 'nm') { ui.setup.name = e.target.value; saveSetup(); }
     if (e.target.id === 'code') ui.setup.code = e.target.value;
