@@ -7,7 +7,28 @@
   const MAIN_FACS = ['CO', 'SY', 'VO', 'GU'];
   const FAC_ART = { CO: 'CO-12', SY: 'SY-10', VO: 'VO-12', GU: 'GU-12' }; // each faction's Legendary, shown on its picker tile
   const HERO_CARDS = ['SY-10', 'NE-08', 'VO-12'];
-  const LEVELS = { easy: ['Easy', 'Plays loose and passes a lot.'], medium: ['Medium', 'Solid, greedy play.'], hard: ['Hard', 'Simulates every move before it commits.'] };
+  const LEVELS = { easy: ['Easy', 'Plays loose and passes a lot.', 1, 'Intern'], medium: ['Medium', 'Solid, greedy play.', 2, 'Analyst'], hard: ['Hard', 'Simulates every move before it commits.', 3, 'Quant'] };
+  /* match record, kept in this browser */
+  const loadRec = () => { try { return JSON.parse(localStorage.getItem('liquidation-record') || 'null') || {}; } catch (e) { return {}; } };
+  function saveResult(key, won, round, reason) {
+    const r = loadRec(); r[key] = r[key] || { w: 0, l: 0 }; r[key][won ? 'w' : 'l']++;
+    r.streak = won ? (r.streak > 0 ? r.streak + 1 : 1) : (r.streak < 0 ? r.streak - 1 : -1);
+    r.last = { won, round, reason: String(reason || '').slice(0, 80) };
+    try { localStorage.setItem('liquidation-record', JSON.stringify(r)); } catch (e) { }
+  }
+  function recordHTML() {
+    const r = loadRec(), keys = ['easy', 'medium', 'hard', 'online'].filter(k => r[k]);
+    if (!keys.length) return '';
+    const nm = { easy: 'Easy', medium: 'Medium', hard: 'Hard', online: 'Online' };
+    return `<div class="rec"><span class="t">Your record</span>${keys.map(k => `<span>${nm[k]} <b>${r[k].w}–${r[k].l}</b></span>`).join('')}${r.streak ? `<span>Streak <b class="${r.streak > 0 ? 'w' : 'l'}">${r.streak > 0 ? 'W' + r.streak : 'L' + -r.streak}</b></span>` : ''}${r.last ? `<span>Last match <b>${r.last.won ? 'Won' : 'Lost'} · Round ${r.last.round}</b></span>` : ''}</div>`;
+  }
+  // the strongest cards of the picked factions, shown under the faction picker
+  function portfolioPreview(facs) {
+    if (!facs.length) return '';
+    const R = 'LER', ids = L.CARD_LIST.filter(c => facs.includes(c.faction) && R.includes(c.rarity) && c.rarity !== 'T')
+      .sort((a, b) => R.indexOf(a.rarity) - R.indexOf(b.rarity)).slice(0, 7);
+    return `<div class="port"><div class="port-h">Your Portfolio preview <span>40 cards · ${facs.map(f => L.FACTIONS[f].name).join(' + ')} + Neutral · top cards shown</span></div><div class="port-r">${ids.map(c => L.cardHTML(c)).join('')}</div></div>`;
+  }
   const ui = L.ui = {
     g: null, me: 0, pending: null, mode: null, actionResolve: null, play: 'ai',
     setup: { facs: ['SY', 'VO'], level: 'medium', name: '', code: '' },
@@ -49,10 +70,12 @@ ${saved ? `<div class="go"><button class="btn bet" id="b-resume">Resume match ${
 <div class="hero"><div><h2>LIQUIDATION</h2>
 <p>A Flesh Market card battle. Conquer 2 of 3 Colonies or drive the other side's Solvency from 30 to 0.</p></div>
 <div class="fan" aria-hidden="true">${HERO_CARDS.map(id => L.cardHTML(C(id))).join('')}</div></div>
+${recordHTML()}
 <div class="modes"><button class="mode${!online ? ' on' : ''}" data-mode="ai"><b>Vs The Algorithm</b>Single player against the AI</button><button class="mode${online ? ' on' : ''}" data-mode="online"><b>Online</b>Two players, two devices</button></div>
 <h3>1 · Pick 2 factions for your Portfolio (+ Neutral) <span class="cnt">${s.facs.length}/2 picked</span></h3>
 <div class="fac-pick">${MAIN_FACS.map(f => { const F = L.FACTIONS[f]; return `<button class="fac${s.facs.includes(f) ? ' on' : ''}" style="--c:${F.color}" data-fac="${f}" aria-pressed="${s.facs.includes(f)}"><span class="fa" aria-hidden="true">${L.artHTML(C(FAC_ART[f]))}</span><b>${F.name}</b><span class="fs">${F.style}</span>${s.facs.includes(f) ? '<span class="picked">✓ Picked</span>' : ''}</button>`; }).join('')}</div>
-${online ? '<h3>2 · Play online</h3>' + onlineBox : `<h3>2 · Difficulty</h3><div class="chips lvl">${Object.keys(LEVELS).map(l => `<button class="chip${s.level === l ? ' on' : ''}" data-level="${l}" title="${LEVELS[l][1]}">${LEVELS[l][0]}</button>`).join('')}<span class="note">${(LEVELS[s.level] || LEVELS.medium)[1]}</span></div>
+${portfolioPreview(s.facs)}
+${online ? '<h3>2 · Play online</h3>' + onlineBox : `<h3>2 · Difficulty</h3><div class="lvl">${Object.keys(LEVELS).map(l => { const v = LEVELS[l]; return `<button class="lv${s.level === l ? ' on' : ''}" data-level="${l}" aria-pressed="${s.level === l}"><b>${v[0]}</b><i aria-label="${v[2]} of 3">${'●'.repeat(v[2])}${'○'.repeat(3 - v[2])}</i><small>${v[3]} tier</small><span>${v[1]}</span></button>`; }).join('')}</div>
 <div class="go"><button class="btn cta" id="b-start">Open the market</button><span class="note">The Algorithm picks 2 random factions. A 40-card Portfolio is built for each side.</span></div>`}
 <details class="howto"${ui.howOpen ? ' open' : ''}><summary>How to play</summary>
 <h3>How a match starts</h3>
@@ -99,7 +122,7 @@ ${online ? '<h3>2 · Play online</h3>' + onlineBox : `<h3>2 · Difficulty</h3><d
       names: ['Player', `The Algorithm (${lvl[0].toUpperCase() + lvl.slice(1)})`], facs: [ui.setup.facs.slice(), aiF],
       ctrl: [Human, L.AIController({ level: lvl, delay: 550 })]
     });
-    ui.g = g; ui.me = 0; ui.pending = null; ui.mode = null; ui.actionResolve = null; ui.online = false;
+    ui.g = g; ui.me = 0; ui.pending = null; ui.mode = null; ui.actionResolve = null; ui.online = false; ui.level = lvl;
     wire(g); route();
     g.start().then(showWin);
   }
@@ -368,6 +391,12 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
     const net = ui.online ? ` · Online ${L.Net.code || ''} · ${L.Net.peerHere ? 'opponent connected' : 'opponent offline'}` : '';
     st.textContent = `Round ${g.turn}${net}`;
   }
+  function coinRow(p) {
+    const n = Math.min(12, Math.max(p.maxF, p.f));
+    let h = '<span class="coinrow" aria-hidden="true">';
+    for (let i = 0; i < n; i++) h += `<i class="${i < p.f ? 'on' : ''}${i >= p.maxF ? ' x' : ''}">Ƒ</i>`;
+    return h + '</span>';
+  }
   function solvBar(p) { const s = Math.max(0, p.solvency); return `<span class="solv" data-solv="${p.i}">SOLVENCY <span class="bar"><i style="width:${Math.min(100, s / 30 * 100)}%"></i></span><b class="fbig" style="color:var(--red-hi)">${p.solvency}</b></span>`; }
   function holdTags(p, mine) {
     const t = [];
@@ -380,6 +409,14 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
 
   const colArtCache = {};
   const colArt = name => colArtCache[name] || (colArtCache[name] = L.colonyArt(name));
+  function phaseStrip() {
+    const g = ui.g, me = ui.me, ph = g.phase === 'end' ? 'closing' : g.phase;
+    const steps = [['opening', 'Opening Bell'], ['trading', 'Trading Floor'], ['closing', 'Closing Bell']];
+    const who = g.winner != null ? '<span class="who">MATCH OVER</span>' : g.phase === 'trading'
+      ? (g.actor === me ? '<span class="who me">▶ YOUR MOVE</span>' : `<span class="who">${esc(g.nameOf(1 - me).toUpperCase())}'S MOVE</span>`)
+      : `<span class="who dim">${g.initiative === me ? 'You have' : 'They have'} initiative</span>`;
+    return `<div class="phstrip"><span class="r">Round <b>${g.turn}</b></span>${steps.map(s => `<span class="s${s[0] === ph ? ' on' : ''}">${s[1]}</span>`).join('<i>▸</i>')}${who}</div>`;
+  }
   function phaseText(g) {
     const me = ui.me;
     if (g.winner != null) return 'MATCH OVER';
@@ -404,6 +441,14 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
 
     const ticker = `<div class="ticker">${L.SECTORS.map(s => { const v = g.sectors[s]; return `<div class="tk ${v > 0 ? 'up' : v < 0 ? 'dn' : 'flat'}${pend && pend.kind === 'sector' ? ' pick' : ''}" data-s="${s}" title="${L.SECTOR_NAMES[s]}"><small>${s}</small><b>${v > 0 ? '▲' : v < 0 ? '▼' : '■'}${sign(v)}</b></div>`; }).join('')}</div>`;
 
+    const slots = (c, p) => '<div class="slot" aria-hidden="true">OPEN</div>'.repeat(Math.max(0, g.capOf(c) - c.units[p].length));
+    // Closing Bell preview: Power on each side and where the control marker would move if nothing changes
+    const clashBadge = c => {
+      const t = g.sidePower(c, opI), y = g.sidePower(c, meI), mine = g.pct(c, meI);
+      const mv = y === t ? 0 : y > t ? Math.min(100 - mine, (y - t) * g.ctrlStep(c)) : Math.min(mine, (t - y) * g.ctrlStep(c));
+      const txt = y === t ? 'even' : !mv ? (y > t ? 'you hold 100%' : 'they hold 100%') : `+${mv}% to ${y > t ? 'you' : 'them'} if it holds`;
+      return `<div class="clash${y > t ? ' win' : y < t ? ' lose' : ''}" title="Power at this Colony: them ${t}, you ${y}. At Closing Bell the control marker moves ${g.ctrlStep(c)}% per point of difference."><span class="t">${t}</span><i>⚔</i><span class="y">${y}</span><small>${txt}</small></div>`;
+    };
     const cols = g.colonies.map(c => {
       const pct = g.pct(c, meI);
       const pickC = pend && pend.kind === 'colony' && pend.opts.includes(c.k);
@@ -419,10 +464,9 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
 <div class="ctrl" title="Control marker: ${L.CONQUER_PCT}% at two Closing Bells in a row conquers"><i style="width:${pct}%"></i><em style="left:${100 - L.CONQUER_PCT}%"></em><em style="left:${L.CONQUER_PCT}%"></em></div>
 <div class="ctrl-l"><b>YOU ${pct}%${st(meI)}</b><b class="r">${st(opI)} ${100 - pct}% THEM</b></div>
 <div class="flags">${flags.join('')}</div>
-<div class="pw-sum"><span style="color:var(--red-hi)">THEM · PWR ${g.sidePower(c, opI)}</span></div>
-<div class="side-row them" data-zone="ENEMY ZONE">${c.units[opI].map(u => L.unitHTML(g, u, { pick: unitPick(u) })).join('')}</div>
-<div class="side-row mine" data-zone="YOUR ZONE">${c.units[meI].map(u => L.unitHTML(g, u, { mine: true, pick: unitPick(u) })).join('')}</div>
-<div class="pw-sum"><span style="color:var(--term)">YOU · PWR ${g.sidePower(c, meI)}</span></div></div>`;
+<div class="side-row them" data-zone="ENEMY ZONE">${c.units[opI].map(u => L.unitHTML(g, u, { pick: unitPick(u) })).join('')}${slots(c, opI)}</div>
+${clashBadge(c)}
+<div class="side-row mine" data-zone="YOUR ZONE">${c.units[meI].map(u => L.unitHTML(g, u, { mine: true, pick: unitPick(u) })).join('')}${slots(c, meI)}</div></div>`;
     }).join('');
 
     const hireMsg = g.canHire(meI);
@@ -431,10 +475,25 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
       const ok = free && g.playCheck(meI, 'floor', fc.iid);
       return L.cardHTML(card, { fiid: fc.iid, cost, g, cls: ok ? 'playable' : (free ? 'dim' : ''), tab: true, extra: `<span class="price">HIRE ${cost}Ƒ${inf ? ` · +${inf} infl.` : ''}</span>` });
     }).join('');
+    // short reason a hand card can't be played right now
+    const whyNot = card => {
+      const cost = g.cost(meI, card, 'hand');
+      if (card.type === 'Asset') {
+        const open = g.colonies.filter(c => g.canEnter(meI, c.k, g.cardMobile(meI, card)));
+        if (!open.length) return 'NO ROOM';
+        const need = Math.min(...open.map(c => g.deployCost(meI, card, c.k, cost)));
+        return me.f < need ? `NEED ${need}Ƒ` : "CAN'T PLAY";
+      }
+      if (me.f < cost) return `NEED ${cost}Ƒ`;
+      if (card.type === 'Gear') return 'NO UNIT';
+      if (card.type === 'Property') return 'FULL';
+      return 'NO TARGET';
+    };
     const hand = me.hand.map(h => {
       const card = C(h.id);
       const ok = free && (ui.mode === 'liq' || g.playCheck(meI, 'hand', h.iid));
-      return L.cardHTML(card, { iid: h.iid, cost: card.costX ? undefined : g.cost(meI, card, 'hand'), g, cls: ok ? 'playable' : (free ? 'dim' : ''), tab: true });
+      const why = free && !ok ? whyNot(card) : '';
+      return L.cardHTML(card, { iid: h.iid, cost: card.costX ? undefined : g.cost(meI, card, 'hand'), g, cls: ok ? 'playable' : (free ? 'dim' : ''), tab: true, extra: why ? `<span class="why">${why}</span>` : '' });
     }).join('');
     const news = g.currentNews ? g.news(g.currentNews) : null, intel = me.intel ? g.news(me.intel) : null;
     const turnCls = g.phase === 'trading' ? (g.actor === meI ? 'mine' : 'theirs') : '';
@@ -447,10 +506,11 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
   <span class="stat">Hand</span><span class="backs">${op.hand.map(() => '<span class="cback"></span>').join('')}</span>
   <span class="stat">Deck <b data-deck="${opI}">${op.deck.length}</b> · Conquered <b>${g.conqueredBy(opI)}</b>/2</span>${holdTags(op, false)}${g.phase === 'trading' && op.passed ? '<span class="flag">PASSED</span>' : ''}</div>
  ${ticker}
+ ${phaseStrip()}
  <div class="cols">${cols}</div>
  <div class="dock">
  <div class="panel pbar${g.phase === 'trading' && g.actor === meI ? ' acting' : ''}"><span class="who">YOU</span>${facTags(me)}
-  ${solvBar(me)}<span class="stat">Ƒ <b class="fbig" data-f="${meI}">${me.f}</b> / max ${me.maxF}${me.savings ? ` · savings ${me.savings}` : ''}${me.bank && g.phase !== 'trading' ? ` · banked ${me.bank}` : ''}</span>
+  ${solvBar(me)}<span class="stat coins" title="${me.f} Ƒ to spend, refills to ${me.maxF} at Opening Bell">${coinRow(me)}<b class="fbig" data-f="${meI}">${me.f}</b>/${me.maxF}${me.savings ? ` · savings ${me.savings}` : ''}${me.bank && g.phase !== 'trading' ? ` · banked ${me.bank}` : ''}</span>
   <span class="stat">Deck <b data-deck="${meI}">${me.deck.length}</b> · Discard <b>${me.discard.length}</b> · Conquered <b>${g.conqueredBy(meI)}</b>/2</span>${holdTags(me, true)}${g.phase === 'trading' && me.passed ? '<span class="flag">PASSED</span>' : ''}</div>
  <div class="panel actions">
   <span class="turnflag ${turnCls}">${ph}</span>
@@ -496,6 +556,7 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
     render();
     if (ui.online) L.Net.clearSaved();
     const won = g.winner === ui.me;
+    if (!g.recorded) { g.recorded = true; saveResult(ui.online ? 'online' : ui.level || 'medium', won, g.turn, g.winReason); }
     const v = await modal(`<div class="big-win"><p class="note">${won ? 'MARKET CLOSED IN YOUR FAVOR' : 'YOUR PORTFOLIO HAS BEEN LIQUIDATED'}</p><h2>${won ? 'YOU WIN' : esc(g.nameOf(g.winner).toUpperCase()) + ' WINS'}</h2><p>${esc(g.winReason)}</p><p class="note">Round ${g.turn} · Your Solvency ${g.P(ui.me).solvency} · Theirs ${g.P(1 - ui.me).solvency}</p>
 <div class="opts" style="justify-content:center">${ui.online ? '' : '<button class="btn gold" data-v="again">Rematch</button>'}<button class="btn" data-v="setup">${ui.online ? 'Back to lobby' : 'Change Portfolio'}</button><button class="btn" data-v="stay">Look at the board</button></div></div>`, t => ({ v: t.dataset.v }));
     if (v === 'again') startAI();
