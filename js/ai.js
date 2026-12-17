@@ -1,8 +1,9 @@
 /* LIQUIDATION — AI opponent ("The Algorithm") with three levels.
  *   easy   — plays random legal cards, passes often, picks targets at random, never trades Positions.
  *   medium — greedy heuristics: best-scoring card each action, sensible targets, simple Positions and Raid moves.
- *   hard   — 1-ply lookahead: copies the game for every candidate action (and each first target choice),
- *            runs a Closing Bell on the copy, scores the result and picks the best. Passes when nothing beats passing.
+ *   hard   — lookahead: copies the game for every candidate action (and each first target choice), plays up to 2
+ *            follow-up cards it could still afford this round, runs a Closing Bell on the copy, scores the result and
+ *            picks the best. The follow-ups are what give card draw and Ƒ gain their value. Passes when nothing beats passing.
  * Each call to takeAction returns ONE action, because the Trading Floor alternates single actions.
  */
 (function (L) {
@@ -22,12 +23,14 @@
     'CO-18': (g, p) => (g.colonies.some(c => c.units[1 - p].length > 2 && c.units[p].length <= 2) ? 2.5 : 0),
     'SY-12': () => 1.5, 'SY-13': () => 2.5, 'SY-14': () => 3, 'SY-15': () => 1,
     'SY-16': () => 4, 'SY-17': () => 3.5, 'SY-18': (g, p) => (g.P(1 - p).positions.some(x => x.dir === 'S') ? 4 : 0.5), 'SY-19': () => 7,
-    'VO-16': (g, p) => (g.unitsOf(p).some(u => g.colonies[u.col].units[1 - p].length) ? 2 : 0), 'VO-17': () => 2.5,
-    'VO-18': (g, p) => (g.unitsOf(p).some(u => g.power(u) >= 3 && !g.colonies[u.col].units[1 - p].length) ? 2 : 0), 'VO-19': () => 2.5,
+    'VO-16': (g, p) => (g.unitsOf(p).some(u => g.colonies[u.col].units[1 - p].length) ? 2 : 0), 'VO-17': (g, p) => (g.P(p).hand.length <= 3 ? 3.2 : 2.5),
+    'VO-18': (g, p) => (g.unitsOf(p).some(u => g.power(u) >= 3 && !g.colonies[u.col].units[1 - p].length) ? 2 : 0), 'VO-19': (g, p) => 2.6 + Math.min(2, g.P(1 - p).hand.length) * 0.2 + (g.P(p).hand.length <= 3 ? 0.6 : 0),
     'VO-20': (g, p) => { const n = q => g.unitsOf(q).filter(u => C(u.id).sector === 'TEC').length; return n(1 - p) - n(p) >= 2 ? 4 : 0; },
-    'GU-16': (g, p) => (g.P(p).f >= 5 ? 1.5 : 0), 'GU-17': (g, p) => g.colonies.filter(c => c.units[p].length).length > 2 ? 3.2 : 0,
+    'GU-16': (g, p) => (g.P(p).f >= 4 && g.floor.some(f => C(f.id).cost <= g.P(p).f - 2) ? 2.6 : 0),
+    // Ƒ gain: worth it when it pays back more than it costs and there's still something to spend it on
+    'GU-17': (g, p) => { const n = g.colonies.filter(c => c.units[p].length).length; return n >= 3 ? 3.4 : n === 2 && g.P(p).hand.length >= 2 ? 1.6 : 0; },
     'GU-18': (g, p) => (g.colonies.some(c => g.sidePower(c, 1 - p) - g.sidePower(c, p) >= 4) ? 3 : 0),
-    'NE-11': () => 0, 'NE-12': () => 2, 'NE-13': (g, p) => (g.unitsOf(1 - p).length ? 2.5 : 0), 'NE-14': () => 1.5, 'NE-15': (g, p) => (g.P(p).f >= 6 ? 1.5 : 0),
+    'NE-11': (g, p) => (g.P(p).hand.some(h => ['NE-12', 'NE-15', 'NE-03', 'NE-05'].includes(h.id)) && g.P(p).f >= 4 ? 2.8 : 0), 'NE-12': () => 2, 'NE-13': (g, p) => (g.unitsOf(1 - p).length ? 2.5 : 0), 'NE-14': (g, p) => 1 + g.P(1 - p).hand.length * 0.3, 'NE-15': (g, p) => (g.P(p).f >= 6 ? 1.5 : 0),
     'MR-19': () => 2, 'MR-20': () => 0, 'MR-21': () => 0.5, 'MR-22': () => 2.8, 'MR-23': () => 4, 'MR-24': () => 1.5, 'MR-25': () => 4,
     'MR-26': () => 0, 'MR-27': (g, p) => (g.colonies.some(c => c.units[1 - p].length - c.units[p].length >= 2) ? 6 : 0)
   };
@@ -162,7 +165,8 @@
         if (pct >= 75) s += 3; if (100 - pct >= 75) s -= 3;
       }
     }
-    const uv = u => C(u.id).cost * 0.8 + g.power(u) * 0.7 + (g.grit(u) - u.damage) * 0.35 + u.gear.length * 0.8;
+    // Dividend = Ƒ every round: worth more than a one-off
+    const uv = u => C(u.id).cost * 0.8 + g.power(u) * 0.7 + (g.grit(u) - u.damage) * 0.35 + u.gear.length * 0.8 + g.dividendOf(u) * 1.5;
     g.unitsOf(p).forEach(u => (s += uv(u))); g.unitsOf(o).forEach(u => (s -= uv(u)));
     s += (me.hand.length - op.hand.length) * 1.1;
     s += (me.holdings.length - op.holdings.length) * 4;
@@ -190,11 +194,26 @@
       async reveal() { }
     };
   }
+  const FOLLOW_UPS = 2;
+  // the best card the medium heuristic would still play (units, Gear, Properties and scored Contracts)
+  function followUp(g, p) {
+    const cands = playable(g, p).map(c => Object.assign(c, { s: scoreCard(g, p, c.card, c.src) })).filter(c => c.s > 1.5);
+    const top = best(cands, c => c.s);
+    return top ? { t: 'play', src: top.src, ref: top.ref } : null;
+  }
   async function simulate(g, p, a, script, record) {
     const ctrl = [null, null];
     ctrl[p] = simCtrl(script, record); ctrl[1 - p] = simCtrl(null);
     const c = g.clone(ctrl);
-    if (a.t !== 'pass') { const ok = await c.doAction(p, a); if (!ok) return -Infinity; }
+    if (a.t !== 'pass') {
+      const ok = await c.doAction(p, a); if (!ok) return -Infinity;
+      // Look past this one action: with the Ƒ and cards it leaves, what would I still play this round?
+      // This is what makes card draw and Ƒ gain worth something: they turn into extra plays.
+      for (let k = 0; k < FOLLOW_UPS && c.winner == null && c.canAct(p); k++) {
+        const nxt = followUp(c, p); if (!nxt) break;
+        if (!(await c.doAction(p, nxt))) break;
+      }
+    }
     if (c.winner == null) await c.closingBell();
     return evaluate(c, p);
   }
