@@ -28,9 +28,9 @@ Initiative alternates each round. "Per turn" limits (1 Hire, 1 Liquidate, Loaded
 After the LIQUIDATION title screen, a coin flip decides who goes first. The host (or you, against The Algorithm) is
 always heads; the other player is tails. The flip uses the browser's cryptographic random source and is decided before
 the animation plays. The winner takes initiative in round 1 and picks a Title first from the 4 Titles; the other player
-picks from the 3 left, so both players always hold different Titles. Then the first Opening Bell rings. The player
-without initiative makes the first Hire. There is no signing bonus. Titles that add Ƒ in round 1: The Seat +2,
-Market Maker +1.
+picks from the 3 left, so both players always hold different Titles. Then the first Opening Bell rings. There is no
+signing bonus and no first-Hire rule, and no Title gives Ƒ at the start of the match. The Seat has Floor Priority:
+each round its holder's opponent can't Hire until the holder has Hired or passed.
 
 ## Online play
 Host picks Online -> Host a match and shares the 5-letter code; the other player opens the same page, picks Online -> Join.

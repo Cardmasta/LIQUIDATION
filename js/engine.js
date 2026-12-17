@@ -83,16 +83,11 @@
       this.initiative = this.first; this.actor = null;
       this.pickTitles = !o.titles;
       this.titlePicker = null;
-      this.setFirstHire();
       this.anyHire = false;
       this.logLines = []; this.winner = null; this.winReason = ''; this.phase = 'setup';
       this.listeners = []; this.pendingDrops = []; this.lost = {}; this.noMobile = false; this.freeWagers = false;
       this.lastAudit = null; this.actions = 0;
       for (let i = 0; i < 5; i++) this.dealFloor();
-    }
-
-    setFirstHire() {
-      this.firstHireBy = 1 - this.first; // the player without round-1 initiative makes the first Hire
     }
 
     /* ---- determinism helpers ---- */
@@ -208,7 +203,7 @@
     maxPositions(p) { return this.P(p).title === 'NE-18' ? 3 : 2; }
     positionCost(p) { return (this.P(p).title === 'NE-18' || this.has(p, 'SY-05')) ? 0 : 1; }
     ticks(pos) { const d = this.sectors[pos.sector] - pos.entry; return pos.dir === 'L' ? d : -d; }
-    positionValue(pos) { return Math.max(0, 1 + this.ticks(pos) * pos.lev); }
+    positionValue(pos) { return Math.max(0, 1 + this.ticks(pos) * pos.lev) + (pos.mm ? 2 : 0); } // Market Maker: +2 on close
     capOf(c) { return Math.min(c.zoning != null ? 2 : 4, (L.COLONY_FX[c.name] && L.COLONY_FX[c.name].m.cap) || 4); }
     ctrlStep(c) { return (L.COLONY_FX[c.name] && L.COLONY_FX[c.name].m.ctrl) || 5; }
     canEnter(p, k, mobile) {
@@ -232,7 +227,7 @@
     canHire(p) {
       const me = this.P(p);
       if (me.hires >= me.hireLimit) return 'Already hired this round.';
-      if (!this.anyHire && p !== this.firstHireBy) return 'Your opponent makes the first Hire.';
+      { const o = this.P(1 - p); if (o.title === 'NE-17' && o.hires === 0 && !o.passed) return `${o.name} has Floor Priority (The Seat): they Hire or pass first.`; }
       return true;
     }
 
@@ -447,7 +442,7 @@
       const cost = free ? 0 : this.positionCost(p);
       if (me.f < cost) return false;
       me.f -= cost;
-      me.positions.push({ id: this.nid++, sector, dir, lev, entry: this.sectors[sector] });
+      me.positions.push({ id: this.nid++, sector, dir, lev, entry: this.sectors[sector], mm: me.title === 'NE-18' });
       this.log(`${me.name} opens ${dir === 'L' ? 'LONG' : 'SHORT'} ${L.SECTOR_NAMES[sector]} x${lev} @ ${SIGN(this.sectors[sector])}.`, 'market');
       this.emit(); return true;
     }
@@ -488,7 +483,7 @@
           this.log(`${me.name} Reorgs ${ret.length} card(s).`);
         }
       }
-      this.log(`${this.nameOf(this.first)} has initiative in round 1. ${this.nameOf(this.firstHireBy)} makes the first Hire.`, 'event');
+      this.log(`${this.nameOf(this.first)} has initiative in round 1.`, 'event');
       while (this.winner == null) {
         await this.playRound();
         if (this.turn >= 200 && this.winner == null) {
@@ -515,7 +510,7 @@
         await this.anim({ type: 'title-picked', p, id });
       }
       this.titlePicker = null; this.phase = 'setup';
-      this.setFirstHire(); this.emit();
+      this.emit();
     }
 
     async playRound() {
@@ -552,8 +547,6 @@
       const newMax = Math.min(10, me.maxF + 1);
       let nf = newMax + me.bank + me.savings;
       const extra = []; if (me.bank) extra.push(`${me.bank} banked`); if (me.savings) extra.push(`${me.savings} savings`);
-      if (this.turn === 1 && me.title === 'NE-17') { nf += 2; extra.push('+2 The Seat'); }
-      if (this.turn === 1 && me.title === 'NE-18') { nf += 1; extra.push('+1 Market Maker'); }
       await this.anim({ type: 'refill', p, from: me.f, to: nf, text: `${me.name} · REFILL · ${nf} Ƒ` });
       me.maxF = newMax; me.f = nf; me.bank = 0; me.savings = 0;
       Object.assign(me, { hires: 0, hireLimit: 1, hireDiscount: 0, liquidated: false, loaded: false, rerollUsed: false, repairDrawUsed: false, passed: false });
@@ -573,14 +566,14 @@
       this.colonies.forEach(c => { if (c.conqueredBy === p) src.push({ kind: 'col', k: c.k, amt: 1 }); });
       this.colonies.forEach(c => { const inc = this.cm(c.k).inc; if (inc && inc.f && this.pct(c, p) >= 60) src.push({ kind: 'col', k: c.k, amt: inc.f }); });
       const div = src.reduce((t, x) => t + x.amt, 0);
-      if (me.title === 'NE-19' && this.unitsOf(p).length >= 3) src.push({ kind: 'title', amt: 1 });
+      if (me.title === 'NE-19' && this.unitsOf(p).length >= 2) src.push({ kind: 'title', amt: 1 });
       const tot = src.reduce((t, x) => t + x.amt, 0);
       if (tot) await this.anim({ type: 'div', p, sources: src, from: me.f, to: me.f + tot, text: `${me.name} · DIVIDENDS · +${tot} Ƒ` });
       if (div > 0) {
         me.f += div; this.log(`Dividends: ${me.name} +${div} Ƒ.`, 'gain');
         const booth = this.hasProp(op, 'CO-20'); if (booth) this.gainF(op, booth, 'FRS Tax Booth');
       }
-      if (me.title === 'NE-19' && this.unitsOf(p).length >= 3) { me.f += 1; this.log('Shareholder: +1 Ƒ.', 'gain'); }
+      if (me.title === 'NE-19' && this.unitsOf(p).length >= 2) { me.f += 1; this.log('Shareholder: +1 Ƒ.', 'gain'); }
       for (const c of this.colonies) {
         const inc = this.cm(c.k).inc; if (!inc || this.pct(c, p) < 60) continue;
         if (inc.solv) { await this.anim({ type: 'solv', p, amt: inc.solv, text: `${me.name} · ${c.name.toUpperCase()} · +${inc.solv} Solvency` }); this.gainSolv(p, inc.solv, c.name); }
@@ -620,9 +613,9 @@
       await this.anim({ type: 'news', id: n.id });
       for (const p of [this.initiative, 1 - this.initiative]) {
         const me = this.P(p);
-        if (me.title === 'NE-20' && !me.lobbyistUsed) {
-          const re = await this.ctrl[p].chooseOption(this, p, `Lobbyist (once per match): bury "${n.name}" and flip a new News card?`, [{ label: 'Keep it', value: false }, { label: 'Bury & reflip', value: true }], false, { why: 'lobbyist', news: n });
-          if (re) { me.lobbyistUsed = true; this.newsDiscard.push(n.id); n = this.peekNews(); this.newsDeck.shift(); this.log(`${me.name} lobbies — new News: ${n.name} — ${n.text}`, 'news'); await this.anim({ type: 'news', id: n.id }); break; }
+        if (me.title === 'NE-20' && me.lobbyistUsed !== this.turn) {
+          const re = await this.ctrl[p].chooseOption(this, p, `Lobbyist (once per round): bury "${n.name}" and flip a new News card?`, [{ label: 'Keep it', value: false }, { label: 'Bury & reflip', value: true }], false, { why: 'lobbyist', news: n });
+          if (re) { me.lobbyistUsed = this.turn; this.newsDiscard.push(n.id); n = this.peekNews(); this.newsDeck.shift(); this.log(`${me.name} lobbies — new News: ${n.name} — ${n.text}`, 'news'); await this.anim({ type: 'news', id: n.id }); break; }
         }
       }
       const shifts = n.shifts.map(x => x.slice());
