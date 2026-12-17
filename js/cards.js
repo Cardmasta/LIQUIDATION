@@ -27,16 +27,16 @@
   };
 
   const RAW = `
-CO-01|Security Guard|Asset|2|Misc|1/4|C|Armor 1.|
-CO-02|Claims Processor|Asset|2|Insurance|1/3|C|On play: gain 2 Solvency.|
-CO-03|Contract Cleaner|Asset|2|Misc|2/2|C|On play: Audit.|
+CO-01|Security Guard|Asset|2|Misc|2/4|C|Armor 1.|
+CO-02|Claims Processor|Asset|2|Insurance|1/4|C|On play: gain 2 Solvency.|
+CO-03|Contract Cleaner|Asset|2|Misc|2/3|C|On play: Audit.|
 CO-04|Riot Drone|Asset|3|Tech|3/3|C|Enemy Mobile units can't enter this Colony.|
-CO-05|Fraud Investigator|Asset|3|Finance|2/3|U|On play: Audit. If it reveals a Contract, Dunce a target enemy unit.|
-CO-06|Insurance Adjuster|Asset|4|Insurance|2/5|U|When a friendly unit dies, gain 2 Solvency.|
-CO-07|Policy Underwriter|Asset|4|Insurance|2/4|U|Your other Insurance units have Armor 1.|
+CO-05|Fraud Investigator|Asset|3|Finance|3/3|U|On play: Audit. If it reveals a Contract, Dunce a target enemy unit.|
+CO-06|Insurance Adjuster|Asset|4|Insurance|2/6|U|When a friendly unit dies, gain 2 Solvency.|
+CO-07|Policy Underwriter|Asset|4|Insurance|2/5|U|Your other Insurance units have Armor 1.|
 CO-08|Compliance Officer|Asset|5|Misc|4/5|R|Enemy Contracts cost 1 more.|
 CO-09|Regulator|Asset|5|Finance|3/6|R|Enemy units with cost 5 or more enter play Dunced.|
-CO-10|Last-Resort Officer|Asset|5|Insurance|3/4|R|Once per match: when your Solvency would drop to 0, set it to 5 instead and destroy this.|
+CO-10|Last-Resort Officer|Asset|5|Insurance|3/5|R|Once per match: when your Solvency would drop to 0, set it to 5 instead and destroy this.|
 CO-11|Warden of Axiom|Asset|6|Misc|4/8|E|Armor 2. The opponent can't conquer the Colony this unit is in.|
 CO-12|Director of the FRS|Asset|7|Finance|5/6|L|Your Contracts cost 1 less. At Closing Bell, gain 1 Ƒ for each Colony where your marker is 60% or more.|
 CO-13|Ballistic Plating|Gear (Implant)|2|-|+0/+2|C|Chrome.|
@@ -49,7 +49,7 @@ CO-19|Insurance Tower|Property|3|Insurance|-|U|At Opening Bell, gain 2 Solvency.
 CO-20|FRS Tax Booth|Property|4|Finance|-|R|Whenever your opponent gains Ƒ from a Dividend, you gain 1 Ƒ.|
 SY-01|Back-Alley Broker|Asset|1|Finance|2/1|C|Off the Books.|
 SY-02|Loan Shark|Asset|2|Finance|2/2|C|Embezzle 1.|
-SY-03|Street Enforcer|Asset|2|Misc|3/2|C|Overtime.|
+SY-03|Street Enforcer|Asset|2|Misc|3/1|C|Overtime.|
 SY-04|Debt Collector|Asset|3|Finance|3/2|U|Repo.|
 SY-05|Insider Trader|Asset|3|Finance|2/2|U|Insider. Your Positions cost 0 Ƒ to open.|
 SY-06|Smuggler|Asset|3|Logistics|3/2|U|Mobile. Off the Books.|
@@ -61,21 +61,21 @@ SY-11|Brass Knuckles|Gear (Ring)|1|-|+1/+0|C|-|
 SY-12|Insider Dump|Contract|1|-|-|C|Lower a sector by 1. If you hold a Short on it, gain 2 Ƒ. Draw a card.|
 SY-13|Extortion|Contract|2|-|-|C|The opponent pays 2 Ƒ, or you Dunce a unit of your choice.|
 SY-14|Frame Job|Contract|1|-|-|U|Dunce a target enemy unit and Redeploy it to any Colony.|
-SY-15|Pump and Dump|Contract|2|-|-|U|Raise a sector by +2 now. At Closing Bell, lower it by -2.|
+SY-15|Pump and Dump|Contract|2|-|-|U|Raise a sector by +2 now. At Closing Bell, lower it by -3.|
 SY-16|Margin Call|Contract|3|-|-|U|Destroy a unit whose sector modifier is -1 or lower.|
 SY-17|Kneecapping|Contract|3|-|-|U|Deal 3 damage to a target unit.|
 SY-18|Short Squeeze|Contract|4|-|-|R|Raise a sector by +1. Every Short on it takes a Margin Call.|
-SY-19|Hostile Takeover|Contract|3+|-|-|E|Pay the target's cost +3 more. Take permanent control of an enemy unit.|
-SY-20|Chop Shop|Property|2|Manufacturing|-|U|When a unit you control destroys an enemy unit, gain 1 Ƒ.|
-VO-01|Scrap Drone|Asset|1|Tech|1/1|C|Swarm.|
-VO-02|Broker Drone|Asset|2|Finance|1/2|C|Dividend 1.|
-VO-03|Repair Bot|Asset|2|Tech|1/3|C|Once per round, when you attach Gear, draw a card.|
-VO-04|Wire Rat|Asset|2|Tech|2/2|C|Off the Books.|
+SY-19|Hostile Takeover|Contract|3+|-|-|E|Pay the target's cost +3 more. Take permanent control of an enemy unit with cost 4 or less.|
+SY-20|Chop Shop|Property|3|Manufacturing|-|U|When a unit you control destroys an enemy unit, gain 1 Ƒ.|
+VO-01|Scrap Drone|Asset|1|Tech|1/2|C|Swarm.|
+VO-02|Broker Drone|Asset|2|Finance|1/3|C|Dividend 1.|
+VO-03|Repair Bot|Asset|2|Tech|2/3|C|Once per round, when you attach Gear, draw a card.|
+VO-04|Wire Rat|Asset|2|Tech|2/3|C|Off the Books.|
 VO-05|Black-Market Surgeon|Asset|3|Biotech|2/3|U|On play: attach a Chrome Gear from your hand for free.|
-VO-06|Hunter-Killer Drone|Asset|3|Tech|3/2|U|Swarm. Mobile.|
+VO-06|Hunter-Killer Drone|Asset|3|Tech|3/3|U|Swarm. Mobile.|
 VO-07|Biotech Harvester|Asset|4|Biotech|3/3|U|+1/+1 for each Gear attached to it.|
-VO-08|Drone Wrangler|Asset|4|Tech|2/4|U|Your other Drones have +1/+0.|
-VO-09|Rogue Drone Swarm|Asset|5|Tech|4/3|R|Leverage.|
+VO-08|Drone Wrangler|Asset|4|Tech|3/4|U|Your other Drones have +1/+0.|
+VO-09|Rogue Drone Swarm|Asset|5|Tech|4/4|R|Leverage.|
 VO-10|Prototype Mech|Asset|5|Tech|4/5|R|Can carry two Implants.|
 VO-11|Wormhole Pilot|Asset|6|Tech|4/3|E|Mobile. On play: Recall a target unit.|
 VO-12|AI Overseer|Asset|7|Tech|5/5|L|Swarm. Your Drones have Off the Books. Whenever a friendly Drone is destroyed, draw a card.|
@@ -98,12 +98,12 @@ GU-08|Cargo Pilot|Asset|4|Logistics|3/3|U|Mobile. On play: move up to 2 of your 
 GU-09|Energy Baron|Asset|5|Energy|4/4|R|Dividend 2. +1 Power while Energy is +1 or higher.|
 GU-10|VP of Acquisitions|Asset|6|Finance|4/5|E|On play: take control of the cheapest enemy unit until Closing Bell.|
 GU-11|Merchant Prince|Asset|6|Finance|4/5|E|Dividend 2. When you hire from the Floor, gain 2 Ƒ.|
-GU-12|Guildmaster|Asset|7|Misc|5/7|L|Dividend 2. All your units have Mobile.|
+GU-12|Guildmaster|Asset|8|Misc|5/7|L|Dividend 1. All your units have Mobile.|
 GU-13|Union Card|Gear (Ring)|1|-|-|C|Union.|
 GU-14|Power Loader|Gear (Vehicle)|2|-|+2/+1|C|-|
-GU-15|Armored Hauler|Gear (Vehicle)|3|-|+0/+2|U|Mobile.|
+GU-15|Armored Hauler|Gear (Vehicle)|4|-|+0/+2|U|Mobile.|
 GU-16|Bulk Order|Contract|2|-|-|U|You may hire 1 extra card from the Floor this round.|
-GU-17|Supply Chain|Contract|3|-|-|U|Gain 1 Ƒ for each Colony where you have a unit, up to 2 Ƒ.|
+GU-17|Supply Chain|Contract|2|-|-|U|Gain 1 Ƒ for each Colony where you have a unit, up to 2 Ƒ.|
 GU-18|Work Stoppage|Contract|3|-|-|R|Dunce all enemy units in a chosen Colony.|
 GU-19|Capsule Hotel|Property|4|Housing|-|C|Dividend 2.|
 GU-20|Refinery|Property|4|Energy|-|U|Dividend 1, plus 1 more while Energy is positive.|

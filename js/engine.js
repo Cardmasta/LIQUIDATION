@@ -989,7 +989,7 @@
       }
     }),
     'SY-15': Object.assign(secTgt(() => 'Pump and Dump: which sector?', 'raise'), {
-      fx: (g, p, t) => { g.shiftSector(t.sector, 2, 'Pump'); g.pendingDrops.push({ sector: t.sector, delta: -2, turn: g.turn }); }
+      fx: (g, p, t) => { g.shiftSector(t.sector, 2, 'Pump'); g.pendingDrops.push({ sector: t.sector, delta: -3, turn: g.turn }); }
     }),
     'SY-16': Object.assign(unitTgt((g, p) => anyUnit(g, p, u => g.sectorMod(C(u.id).sector) <= -1), () => 'Margin Call: destroy a unit whose sector is −1 or lower.', 'kill'), {
       fx: async (g, p, t) => g.destroy(t.unit, 'Margin Call')
@@ -1004,11 +1004,11 @@
       }
     }),
     'SY-19': {
-      can: (g, p, base) => g.unitsOf(1 - p).some(u => g.targetable(u, p, true) && g.P(p).f >= (base || 3) + C(u.id).cost),
+      can: (g, p, base) => g.unitsOf(1 - p).some(u => g.targetable(u, p, true) && C(u.id).cost <= 4 && g.P(p).f >= (base || 3) + C(u.id).cost),
       tgt: async (g, p, card) => {
         const base = g.cost(p, card, 'hand');
-        const f = enemyUnit(g, p, x => g.P(p).f >= base + C(x.id).cost);
-        const u = await g.pickUnit(p, f, 'Hostile Takeover: take which enemy unit? (its cost +3)', true, { why: 'steal' });
+        const f = enemyUnit(g, p, x => C(x.id).cost <= 4 && g.P(p).f >= base + C(x.id).cost);
+        const u = await g.pickUnit(p, f, 'Hostile Takeover: take which enemy unit with cost 4 or less? (its cost +3)', true, { why: 'steal' });
         return u && f(u) ? { unit: u } : null;
       },
       fx: async (g, p, t) => {
