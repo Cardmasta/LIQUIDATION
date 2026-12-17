@@ -395,6 +395,90 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #snd-vol { width: 100%; accent-color: var(--term); height: 24px; }
 #snd-vol:disabled { opacity: .4; }
 
+/* ---- v6: cleaner home + one-screen board ---- */
+.top .status { margin-left: auto; }
+.top .sndwrap { margin-left: 0; }
+.hdr-quit { min-height: 32px; padding: 2px 12px; font-size: 17px; }
+.sndpanel .speed { margin: 0; justify-content: space-between; color: var(--ink); font-size: 18px; border-top: 1px solid var(--term-dd); padding-top: 8px; }
+/* home */
+.setup-box h3 .cnt { float: right; font: 16px 'VT323', monospace; color: var(--dim); letter-spacing: 0; }
+.fac { position: relative; border-color: #24342a; opacity: .6; transition: opacity .12s, border-color .12s; }
+.fac b { color: var(--dim); }
+.fac:hover { opacity: .9; border-color: color-mix(in srgb, var(--c) 60%, #000); }
+.fac.on { opacity: 1; border-color: var(--c); } .fac.on b { color: var(--c); }
+.fac .picked { position: absolute; right: 10px; top: 10px; font: 12px 'Silkscreen', monospace; color: var(--c); }
+.chips.lvl { align-items: center; } .chips.lvl .note { margin-left: 8px; }
+.btn.cta { background: var(--gold); border-color: var(--gold); color: #000; font: 22px 'Silkscreen', monospace; padding: 12px 30px; min-height: 56px; }
+.btn.cta:hover:not(:disabled) { background: var(--gold-hi); border-color: var(--gold-hi); color: #000; }
+.howto { margin-top: 18px; border-top: 1px solid var(--term-dd); padding-top: 10px; }
+.howto summary { cursor: pointer; font: 15px 'Silkscreen', monospace; color: var(--term); list-style: none; }
+.howto summary::before { content: '▸ '; } .howto[open] summary::before { content: '▾ '; }
+.howto summary::-webkit-details-marker { display: none; }
+.howto h3:first-of-type { margin-top: 12px; }
+/* board: compact pieces */
+.side-row::after { display: none; }
+.ticker { padding: 3px; gap: 3px; }
+.tk { display: flex; justify-content: center; align-items: baseline; gap: 8px; padding: 2px 0; }
+.tk small { display: inline; font-size: 14px; }
+.tk b { font-size: 14px; }
+.col { min-height: 0; }
+.col h3 { padding: 3px 8px; }
+.ctrl { height: 10px; margin: 5px 8px 1px; }
+.ctrl-l { font-size: 15px; }
+.flags:empty { display: none; }
+.side-row { min-height: 84px; margin: 3px 6px; padding: 4px; }
+.pw-sum { font-size: 15px; }
+.unit { width: 76px; font-size: 14px; }
+.unit .u-n { height: 1.1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.unit .u-s { font-size: 12px; }
+.unit .u-cost { top: 42px; }
+.pbar { padding: 4px 10px; gap: 6px 12px; }
+.pbar .who { font-size: 15px; }
+.backs .cback { --w: 16px; }
+.dock { display: flex; flex-direction: column; gap: 6px; }
+.actions { padding: 4px 10px; }
+.handct { margin-left: auto; color: var(--dim); cursor: help; } .handct b { color: var(--ink); font-weight: normal; }
+.hand-wrap { padding: 2px 10px; }
+.hand { min-height: 0; padding: 8px 4px 6px; }
+.hand .card { --w: 134px; }
+.floor-wrap h4 { flex-wrap: wrap; gap: 2px 10px; }
+.floor-wrap h4 span { font-size: 16px; }
+.hiremsg { color: var(--warn); font-size: 16px; line-height: 1.05; margin: 2px 0; }
+.side .floor { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 6px; overflow: visible; padding: 6px 0 12px; justify-items: center; align-items: start; }
+.side .floor .card { --w: 92px; }
+.side .floor .price { font-size: 13px; padding: 0 3px; bottom: -9px; }
+.newsbox .hl { margin: 2px 0; }
+#game { padding: 8px; gap: 8px; }
+@media (min-width: 1101px) { #game { grid-template-columns: minmax(0, 1fr) 320px; } }
+.main { gap: 6px; }
+/* hover preview (replaces the sidebar inspector) */
+.peek { position: fixed; z-index: 65; pointer-events: none; width: 250px; display: grid; gap: 6px; background: #000e; border: 1px solid var(--term-d); padding: 8px; box-shadow: 0 10px 30px #000d; }
+.peek .card { --w: 232px; }
+.peek .kws { font-size: 16px; color: var(--dim); line-height: 1.1; } .peek .kws b { color: var(--term); font-weight: normal; }
+@media (hover: none) { .peek { display: none; } }
+/* on a big enough window the whole board fits on one screen: the colonies take the leftover height */
+@media (min-width: 1101px) and (min-height: 700px) {
+  #game { height: calc(100vh - var(--hdr, 62px)); min-height: 0; overflow: hidden; }
+  .main { min-height: 0; overflow-y: auto; overflow-x: hidden; }
+  .cols { flex: 1 0 auto; min-height: 250px; }
+  .cols { height: 0; }
+  .col { overflow: hidden; }
+  .side-row { flex: 1 1 0; overflow-y: auto; }
+  .hand { overflow-y: hidden; }
+  .side { min-height: 0; overflow: hidden; }
+  .side .floor-wrap { flex: none; }
+  .log { flex: 1 1 0; height: auto; min-height: 80px; }
+}
+@media (min-width: 1101px) and (min-height: 700px) and (max-height: 820px) {
+  .hand .card { --w: 116px; }
+  .side .floor .card { --w: 80px; }
+  .side-row { min-height: 70px; }
+  .unit { width: 66px; }
+  .solv .bar { width: 80px; }
+  .pbar { gap: 4px 10px; }
+  .main { gap: 4px; }
+}
+
 /* coin flip (who goes first) */
 .fx-coin { background: radial-gradient(circle, #1a1206 0%, #000 70%); }
 .coin-stage { perspective: 900px; height: clamp(170px, 26vw, 260px); display: grid; place-items: center; }

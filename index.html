@@ -10,18 +10,19 @@
 </head>
 <body>
 <header class="top">
-  <div class="logo">LIQUIDATION<small>FLESH MARKET · CARD BATTLER v0.1</small></div>
+  <div class="logo">LIQUIDATION</div>
   <nav class="tabs"><a href="#play" data-v="play">Play</a><a href="#gallery" data-v="gallery">Card gallery</a></nav>
+  <div class="status"></div>
+  <button class="btn red hdr-quit" id="hdr-quit" hidden>Quit match</button>
   <div class="sndwrap">
-    <button class="sndbtn" id="snd" aria-haspopup="true" aria-expanded="false" aria-controls="snd-panel">Sound ▾</button>
+    <button class="sndbtn" id="snd" aria-haspopup="true" aria-expanded="false" aria-controls="snd-panel">Settings ▾</button>
     <div class="sndpanel" id="snd-panel" hidden>
       <label class="sndrow"><input type="checkbox" id="snd-on"> Sound on</label>
       <label class="sndrow" for="snd-vol">Volume <span id="snd-pct">70%</span></label>
       <input type="range" id="snd-vol" min="0" max="100" step="5" value="70" aria-label="Sound volume">
+      <label class="sndrow speed">Animations <select id="anim-speed" aria-label="Animation speed"><option value="1">Slow</option><option value="0.6">Normal</option><option value="0.3">Fast</option></select></label>
     </div>
   </div>
-  <label class="speed">Animations <select id="anim-speed" aria-label="Animation speed"><option value="1">Slow</option><option value="0.6">Normal</option><option value="0.3">Fast</option></select></label>
-  <div class="status">Flesh Station · Deck 4 · The Floor</div>
 </header>
 <section id="setup"></section>
 <section id="game" hidden></section>

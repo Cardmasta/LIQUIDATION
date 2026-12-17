@@ -181,7 +181,7 @@
   const $id = id => document.getElementById(id);
   function syncSoundUI() {
     const b = $id('snd'), on = $id('snd-on'), vol = $id('snd-vol'), pct = $id('snd-pct');
-    if (b) { b.textContent = (Snd.on && Snd.vol > 0 ? `Sound ${Snd.vol}%` : 'Sound off') + ' ▾'; b.classList.toggle('muted', !Snd.on || Snd.vol <= 0); }
+    if (b) { b.textContent = '⚙ Settings ▾'; b.title = Snd.on && Snd.vol > 0 ? `Sound ${Snd.vol}%` : 'Sound off'; b.classList.toggle('muted', !Snd.on || Snd.vol <= 0); }
     if (on) on.checked = Snd.on;
     if (vol) { vol.value = Snd.vol; vol.disabled = !Snd.on; }
     if (pct) pct.textContent = Snd.vol + '%';

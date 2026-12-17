@@ -5,9 +5,9 @@
   const $ = s => document.querySelector(s);
   const esc = L.esc, sign = L.sign;
   const MAIN_FACS = ['CO', 'SY', 'VO', 'GU'];
-  const LEVELS = { easy: 'Easy · plays loose, passes a lot', medium: 'Medium · solid greedy play', hard: 'Hard · simulates every move before it commits' };
+  const LEVELS = { easy: ['Easy', 'Plays loose and passes a lot.'], medium: ['Medium', 'Solid, greedy play.'], hard: ['Hard', 'Simulates every move before it commits.'] };
   const ui = L.ui = {
-    g: null, me: 0, pending: null, mode: null, inspectId: 'NE-08', actionResolve: null, play: 'ai',
+    g: null, me: 0, pending: null, mode: null, actionResolve: null, play: 'ai',
     setup: { facs: ['SY', 'VO'], level: 'medium', name: '', code: '' },
     gal: { fac: 'ALL', type: 'ALL', rar: 'ALL', q: '', foil: false }, lobby: null
   };
@@ -30,6 +30,7 @@
 
   /* ---------------- setup ---------------- */
   function renderSetup() {
+    const ho = document.querySelector('#setup details.howto'); if (ho) ui.howOpen = ho.open;
     const s = ui.setup, N = L.Net, lob = ui.lobby, saved = N.saved();
     const online = ui.play === 'online';
     const roomOk = !!N.room;
@@ -46,16 +47,18 @@ ${saved ? `<div class="go"><button class="btn bet" id="b-resume">Resume match ${
 <h2>LIQUIDATION</h2>
 <p>A Flesh Market card battle. Conquer 2 of 3 Colonies or drive the other side's Solvency from 30 to 0.</p>
 <div class="modes"><button class="mode${!online ? ' on' : ''}" data-mode="ai"><b>Vs The Algorithm</b>Single player against the AI</button><button class="mode${online ? ' on' : ''}" data-mode="online"><b>Online</b>Two players, two devices</button></div>
-<h3>1 · Pick 2 factions for your Portfolio (+ Neutral)</h3>
-<div class="fac-pick">${MAIN_FACS.map(f => { const F = L.FACTIONS[f]; return `<button class="fac${s.facs.includes(f) ? ' on' : ''}" style="--c:${F.color}" data-fac="${f}"><b>${F.name}</b>${F.style}</button>`; }).join('')}</div>
-${online ? '<h3>2 · Play online</h3>' + onlineBox : `<h3>2 · Difficulty</h3><div class="chips">${Object.keys(LEVELS).map(l => `<button class="chip${s.level === l ? ' on' : ''}" data-level="${l}">${LEVELS[l]}</button>`).join('')}</div>
-<div class="go"><button class="btn gold" id="b-start">Open the market</button><span class="note">The Algorithm picks 2 random factions. A 40-card Portfolio is built for each side.</span></div>`}
+<h3>1 · Pick 2 factions for your Portfolio (+ Neutral) <span class="cnt">${s.facs.length}/2 picked</span></h3>
+<div class="fac-pick">${MAIN_FACS.map(f => { const F = L.FACTIONS[f]; return `<button class="fac${s.facs.includes(f) ? ' on' : ''}" style="--c:${F.color}" data-fac="${f}" aria-pressed="${s.facs.includes(f)}"><b>${F.name}</b>${F.style}${s.facs.includes(f) ? '<span class="picked">✓ Picked</span>' : ''}</button>`; }).join('')}</div>
+${online ? '<h3>2 · Play online</h3>' + onlineBox : `<h3>2 · Difficulty</h3><div class="chips lvl">${Object.keys(LEVELS).map(l => `<button class="chip${s.level === l ? ' on' : ''}" data-level="${l}" title="${LEVELS[l][1]}">${LEVELS[l][0]}</button>`).join('')}<span class="note">${(LEVELS[s.level] || LEVELS.medium)[1]}</span></div>
+<div class="go"><button class="btn cta" id="b-start">Open the market</button><span class="note">The Algorithm picks 2 random factions. A 40-card Portfolio is built for each side.</span></div>`}
+<details class="howto"${ui.howOpen ? ' open' : ''}><summary>How to play</summary>
 <h3>How a match starts</h3>
 <p>A coin flip decides who goes first: the host (or you, against The Algorithm) is <b class="hl">heads</b>, the other player is <b class="hl">tails</b>. The winner takes initiative in round 1 and picks a Title first; the other player picks from the 3 left, so no two players share a Title. Then the first Opening Bell rings.</p>
 <h3>How a round works</h3>
 <p><b class="hl">Opening Bell</b>: both players refill Ƒ, collect Dividends and draw; the Floor refreshes and one News card hits the Sector Index.
 <b class="hl">Trading Floor</b>: players take turns making <em>one</em> action each — play a card, Hire from the Floor, Redeploy a unit, open a Position or Liquidate a card. Closing a Position is free. Passing hands the move over; the phase ends when both players pass in a row.
 <b class="hl">Closing Bell</b>: Clash, Raids, Control, Conquest, market hype/crash and Margin Calls resolve for both sides. Initiative alternates each round.</p>
+</details>
 </div>`;
   }
 
@@ -298,15 +301,22 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
       if (b && b.dataset.pc === 'redeploy' && !b.disabled) { close(); submit({ t: 'redeploy', uid: u.uid }); }
     });
   }
-  // the inspector follows the card you rest on (short delay, so sweeping the mouse to it doesn't swap it)
+  // the hover preview follows the card you rest on (short delay, so sweeping the mouse across cards doesn't flicker)
   let hoverTimer = 0;
   document.addEventListener('mouseover', e => {
-    if (!ui.g || $('#game').hidden || e.target.closest('.inspect')) { clearTimeout(hoverTimer); return; }
-    const el = e.target.closest('[data-id]');
     clearTimeout(hoverTimer);
-    if (!el || ui.inspectId === el.dataset.id) return;
-    hoverTimer = setTimeout(() => { ui.inspectId = el.dataset.id; renderInspector(); }, 260);
+    const el = ui.g && !$('#game').hidden && !$('.popcard-bg') && !$('.modal-bg') ? e.target.closest('#game [data-id]') : null;
+    if (!el) { hidePeek(); return; }
+    if (peekFor === el) return;
+    hoverTimer = setTimeout(() => showPeek(el), 260);
   });
+  document.addEventListener('mousedown', () => { clearTimeout(hoverTimer); hidePeek(); });
+  document.addEventListener('scroll', hidePeek, true);
+  // header Quit (in a match only)
+  document.addEventListener('click', e => { if (e.target.closest('#hdr-quit') && ui.g) quitMatch(); });
+  // keep --hdr in sync with the header height so the board fits the window exactly
+  const syncHdr = () => { const h = document.querySelector('.top'); if (h) document.documentElement.style.setProperty('--hdr', h.offsetHeight + 'px'); };
+  window.addEventListener('resize', syncHdr); syncHdr();
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && ui.pending && ui.pending.cancel) ui.pending.resolve(null);
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('#title-screen .card.pick') && ui.titleResolve) { e.preventDefault(); ui.titleResolve(e.target.dataset.id); }
@@ -350,7 +360,8 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
   function renderStatus() {
     const st = $('.top .status'); if (!st) return;
     const g = ui.g;
-    if (!g) { st.textContent = 'Flesh Station · Deck 4 · The Floor'; return; }
+    const hq = $('#hdr-quit'); if (hq) { hq.hidden = !g || $('#game').hidden; hq.textContent = ui.online ? 'Leave match' : 'Quit match'; }
+    if (!g) { st.textContent = ''; return; }
     const net = ui.online ? ` · Online ${L.Net.code || ''} · ${L.Net.peerHere ? 'opponent connected' : 'opponent offline'}` : '';
     st.textContent = `Round ${g.turn}${net}`;
   }
@@ -432,7 +443,7 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
   <span class="stat">Deck <b data-deck="${opI}">${op.deck.length}</b> · Conquered <b>${g.conqueredBy(opI)}</b>/2</span>${holdTags(op, false)}${g.phase === 'trading' && op.passed ? '<span class="flag">PASSED</span>' : ''}</div>
  ${ticker}
  <div class="cols">${cols}</div>
- <div class="panel floor-wrap"><h4>THE FLOOR <span>Mercenaries for hire · 1 Hire per round${hireMsg !== true && g.phase === 'trading' ? ' · ' + esc(hireMsg) : ''} · Market ${g.market.length} left</span></h4><div class="floor">${floor}</div></div>
+ <div class="dock">
  <div class="panel pbar${g.phase === 'trading' && g.actor === meI ? ' acting' : ''}"><span class="who">YOU</span>${facTags(me)}
   ${solvBar(me)}<span class="stat">Ƒ <b class="fbig" data-f="${meI}">${me.f}</b> / max ${me.maxF}${me.savings ? ` · savings ${me.savings}` : ''}${me.bank && g.phase !== 'trading' ? ` · banked ${me.bank}` : ''}</span>
   <span class="stat">Deck <b data-deck="${meI}">${me.deck.length}</b> · Discard <b>${me.discard.length}</b> · Conquered <b>${g.conqueredBy(meI)}</b>/2</span>${holdTags(me, true)}${g.phase === 'trading' && me.passed ? '<span class="flag">PASSED</span>' : ''}</div>
@@ -441,31 +452,39 @@ ${u.gear.length ? `<h4>Gear attached</h4><div class="pc-gear">${u.gear.map(x => 
   <button class="btn gold" id="b-pass" ${free ? '' : 'disabled'} title="Hand the move to your opponent. The Trading Floor ends when both players pass in a row.">Pass</button>
   <button class="btn bet${ui.mode === 'liq' ? ' on' : ''}" id="b-liq" ${free && !me.liquidated && me.hand.length ? '' : 'disabled'}>Liquidate a card +1Ƒ</button>
   <button class="btn bet" id="b-pos" ${free && me.positions.length < g.maxPositions(meI) && me.f >= g.positionCost(meI) ? '' : 'disabled'}>Open position (${g.positionCost(meI)}Ƒ)</button>
-  <span class="note">One action per move. Click any card in play to inspect it; Redeploy your units from there.</span>
-  <button class="btn red" id="b-quit" style="margin-left:auto">${ui.online ? 'Leave' : 'Quit'}</button>
+  <span class="handct" title="Glowing cards are playable. Click any card in play to inspect it; Redeploy your units from there.">Hand <b>${me.hand.length}</b>/7</span>
  </div>
- <div class="panel hand-wrap"><h4>YOUR HAND <span>${me.hand.length}/7 · glowing cards are playable</span></h4><div class="hand">${hand}</div></div>
+ </div>
+ <div class="panel hand-wrap"><div class="hand">${hand}</div></div>
 </div>
 <div class="side">
- <div class="panel inspect" id="inspect"></div>
  <div class="panel newsbox"><h4>📰 BREAKING NEWS</h4>${news ? `<div class="hl">${esc(news.name)}</div><div>${esc(news.text)}</div>` : '<div class="note">The ticker opens at the first Opening Bell.</div>'}
   ${intel ? `<div class="intel">INSIDER: next News is <b>${esc(intel.name)}</b> — ${esc(intel.text)}</div>` : ''}</div>
+ <div class="panel floor-wrap"><h4>THE FLOOR <span>1 Hire per round · Market ${g.market.length} left</span></h4>${hireMsg !== true && g.phase === 'trading' ? `<div class="hiremsg">${esc(hireMsg)}</div>` : ''}<div class="floor">${floor}</div></div>
  <div class="panel positions"><h4 style="margin:0;font:12px Silkscreen,monospace;color:var(--gold)">YOUR POSITIONS ${me.positions.length}/${g.maxPositions(meI)} <span style="color:var(--dim);font:15px VT323,monospace">· closing is free</span></h4>
   ${me.positions.length ? me.positions.map(x => { const t = g.ticks(x); return `<div class="pos"><span>${x.dir === 'L' ? '▲ LONG' : '▼ SHORT'} ${x.sector} x${x.lev}</span><span class="${t < 0 ? 'bad' : 'v'}">${sign(t)} → ${g.positionValue(x)}Ƒ</span><button class="btn" data-close="${x.id}" ${free ? '' : 'disabled'} style="min-height:30px;padding:0 8px">Close</button></div>`; }).join('') : '<div class="note">None open.</div>'}</div>
  <div class="log" id="log">${g.logLines.slice(-160).map(l => `<div class="${l.cls}">${esc(l.msg)}</div>`).join('')}</div>
 </div>`;
-    renderInspector();
+    hidePeek();
     const lg = $('#log'); lg.scrollTop = lg.scrollHeight;
     L.Anim.decorate();
   }
   ui.render = render;
   const sp = document.getElementById('anim-speed');
   if (sp) { sp.value = String(L.Anim.speed()); sp.addEventListener('change', () => L.Anim.setSpeed(parseFloat(sp.value))); }
-  function renderInspector() {
-    const box = $('#inspect'); if (!box) return;
-    const card = C(ui.inspectId) || C('NE-08');
+  /* hover preview: a big copy of the card you rest on, beside it (replaces the old sidebar inspector) */
+  let peekEl = null, peekFor = null;
+  function hidePeek() { if (peekEl) peekEl.hidden = true; peekFor = null; }
+  function showPeek(src) {
+    const card = C(src.dataset.id); if (!card) return;
+    if (!peekEl) { peekEl = document.createElement('div'); peekEl.className = 'peek'; peekEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(peekEl); }
     const kws = L.kwIn(card.text);
-    box.innerHTML = L.cardHTML(card, { g: ui.g }) + (kws.length ? `<div class="kws">${kws.map(k => `<div><b>${k}</b> — ${esc(L.KEYWORDS[k])}</div>`).join('')}</div>` : '');
+    peekEl.innerHTML = L.cardHTML(card, { g: ui.g }) + (kws.length ? `<div class="kws">${kws.map(k => `<div><b>${k}</b> — ${esc(L.KEYWORDS[k])}</div>`).join('')}</div>` : '');
+    peekEl.hidden = false; peekFor = src;
+    const r = src.getBoundingClientRect(), w = peekEl.offsetWidth, h = peekEl.offsetHeight, gap = 12;
+    let x = r.right + gap; if (x + w > innerWidth - 8) x = r.left - gap - w; if (x < 8) x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    let y = r.top + r.height / 2 - h / 2; y = Math.max(8, Math.min(innerHeight - h - 8, y));
+    peekEl.style.left = x + 'px'; peekEl.style.top = y + 'px';
   }
   async function showWin() {
     const g = ui.g; if (!g) return;
